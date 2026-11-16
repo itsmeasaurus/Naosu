@@ -1,0 +1,229 @@
+# Naosu — Overview Plan
+
+Naosu (直す, "to fix") is a small desktop tool that corrects your writing in any app.
+You select some text, press a hotkey, and Naosu shows a corrected version that you can
+accept with one click. It runs on Windows and macOS and uses your own AI API key.
+
+This document is the overview plan. It says what we are building, how it is put
+together, in which order we build it, and how we work on it with Claude Code. It is a
+living document: when a decision changes, this file changes in the same pull request.
+
+## 1. Goals
+
+- Correct grammar, spelling and punctuation in text selected in **any** desktop app.
+- Work the same way on **Windows and macOS** from one codebase.
+- Use the **user's own API key**. No Naosu server, no account, no telemetry.
+- Stay small and quiet: sit in the tray, use little memory, open in well under a second.
+
+## 2. Scope
+
+### In version 1
+
+- Global hotkey that checks the currently selected text.
+- Popup showing the corrected text, with each change highlighted and explained.
+- Accept (replace the text in the original app), Copy, and Dismiss.
+- Settings: API key, model, hotkey, launch at startup.
+- Tray icon with a menu.
+
+### Not in version 1
+
+These are possible later, but we deliberately leave them out now.
+
+- Live underlines while typing (needs the OS accessibility APIs, a much bigger project).
+- Browser extension.
+- Offline rule-based checker (for example Harper or LanguageTool).
+- Rewrite modes such as "more formal" or "shorter".
+- Linux support, auto-update, code signing.
+
+## 3. How it works for the user
+
+1. The user selects text in any app (Word, Slack, a browser, a terminal editor).
+2. The user presses the hotkey (default `Ctrl+Shift+G`, `Cmd+Shift+G` on macOS).
+3. Naosu copies the selection, then puts the user's previous clipboard content back.
+4. A small popup opens near the cursor and shows a loading state.
+5. The corrected text appears, with changes highlighted and a short reason for each.
+6. The user presses **Accept** (or `Enter`). Naosu returns focus to the original app
+   and pastes the corrected text over the selection.
+7. `Esc` closes the popup and changes nothing.
+
+## 4. Architecture
+
+Naosu is a [Tauri v2](https://tauri.app) app. Tauri gives us a small Rust core and a
+web page for the user interface.
+
+```
+┌──────────────────────────── Naosu ────────────────────────────┐
+│                                                               │
+│  Rust core (small)                 Web UI (JavaScript)        │
+│  ─────────────────                 ───────────────────        │
+│  • global hotkey                   • popup window             │
+│  • simulate copy / paste           • settings window          │
+│  • clipboard save / restore        • checking engine:         │
+│  • OS keychain (API key)             prompt → AI → parse →    │
+│  • tray icon, windows                diff                     │
+│                                                               │
+│         ◄──── Tauri commands and events (invoke) ────►        │
+└───────────────────────────────┬───────────────────────────────┘
+                                │ HTTPS
+                                ▼
+                        AI provider API
+```
+
+The rule for splitting the work: **Rust only does what a web page cannot do.**
+Everything else is JavaScript, so most of the code is easy to read and easy to test.
+
+### Technology choices
+
+| Area | Choice | Why |
+|---|---|---|
+| App shell | Tauri v2 | Small app size, low memory, JavaScript UI |
+| UI | Native Web Components, no framework | The UI is two small windows; no build-heavy framework needed |
+| Hotkey | `tauri-plugin-global-shortcut` | Official plugin |
+| Clipboard | `tauri-plugin-clipboard-manager` | Official plugin |
+| Key presses | `enigo` crate | Simulates copy and paste on both systems |
+| API key storage | `keyring` crate | Uses Windows Credential Manager and macOS Keychain |
+| Settings | `tauri-plugin-store` | Simple JSON settings file (never holds the API key) |
+| Diff | `diff` npm package (jsdiff) | Word-level diff for the highlights |
+| JS tests | Vitest | Fast, no configuration |
+| Rust tests | `cargo test` | Built in |
+| CI | GitHub Actions | Free Windows and macOS build machines |
+
+### The checking engine
+
+The engine is plain JavaScript with no dependency on Tauri or the OS, so it can be
+tested completely on its own.
+
+- **Input:** the selected text.
+- **Output:** the corrected text plus a list of changes:
+
+  ```json
+  {
+    "corrected": "I have an apple.",
+    "changes": [
+      { "original": "has", "replacement": "have", "reason": "Subject-verb agreement" },
+      { "original": "a apple", "replacement": "an apple", "reason": "Article before a vowel sound" }
+    ]
+  }
+  ```
+
+- **Provider interface:** one small interface (`check(text) → result`) with one
+  implementation per AI provider. Version 1 ships one provider; adding another later
+  means adding one file.
+- **Safety checks:** the response is validated before it is shown. If the AI returns
+  something that is not valid, the user sees a clear error, never broken text.
+- **Rule for the prompt:** fix mistakes only. Do not change the meaning, the tone, or
+  the language of the text.
+
+## 5. Milestones
+
+Each milestone is one branch and one pull request. Each has a "done when" check so
+that both the human and the agent know when to stop.
+
+| # | Milestone | What is built | Done when |
+|---|---|---|---|
+| M0 | Project setup | Tauri scaffold, `CLAUDE.md`, lint and format, test runners, CI building on Windows and macOS | An empty window opens with `npm run tauri dev` on both systems, and CI is green |
+| M1 | Checking engine | Prompt builder, provider client, response validation, diff | Unit tests pass against a fake provider, and a small script corrects a sample sentence with a real key |
+| M2 | Hotkey and capture | Global hotkey, simulated copy, clipboard save and restore | Pressing the hotkey in Notepad and TextEdit logs the selected text, and the old clipboard content is still there afterwards |
+| M3 | Popup | Popup window with loading, result, and error states; highlighted changes with reasons | Hotkey → popup shows a real correction for the selected text |
+| M4 | Apply | Return focus to the original app, paste the correction, restore the clipboard | Accept replaces the selection correctly in five different apps on each system |
+| M5 | Settings and tray | Settings window, API key in the keychain, hotkey and model options, tray menu, launch at startup, first-run guide (including the macOS Accessibility permission) | A fresh install can be set up and used without touching any file by hand |
+| M6 | Packaging | App icon, installers (`.msi` / `.dmg`) built by CI on a version tag | Both installers download from a GitHub release and install cleanly |
+
+M1 comes before the OS work on purpose. It has no dependency on Windows or macOS, so
+it can be built and fully tested anywhere, and it proves the AI part early.
+
+## 6. Risks and open questions
+
+### Risks
+
+| Risk | Plan |
+|---|---|
+| **Focus.** If the popup takes keyboard focus, the paste on Accept goes to the wrong window. | Remember the original app in M2, and return focus to it before pasting in M4. This is the trickiest part of the project, so M4 gets extra manual testing. |
+| **Clipboard timing.** After the simulated copy, the clipboard does not change instantly, and some apps are slow. | Wait for the clipboard to change, with a timeout, rather than using a fixed delay. |
+| **Apps that block simulated keys** (some password fields, admin windows, remote desktops). | Detect "nothing was copied" and show a friendly message. Do not try to work around it. |
+| **macOS permission.** Simulating key presses needs the Accessibility permission. | First-run guide in M5 that explains why and opens the right settings page. |
+| **Web view differences.** Windows uses WebView2 (Chromium), macOS uses WKWebView (Safari). | Use only widely supported web features; check the popup on both systems in M3. |
+| **AI latency and cost.** A slow answer makes the tool feel broken. | Use a fast, small model by default; show the loading state at once; set a maximum text length. |
+| **Unsigned app warnings** on install. | Accepted for version 1 (personal use). Signing is a later decision. |
+
+### Open questions
+
+1. **Which AI provider ships first?** Proposal: Claude (a small, fast model such as
+   Claude Haiku as the default, with the model name editable in settings). The provider
+   interface keeps other providers easy to add.
+2. **Popup position:** near the mouse cursor, or centred on the screen? Proposal: near
+   the cursor.
+3. **Maximum text length** for one check. Proposal: about 5,000 characters to start.
+
+## 7. Testing
+
+- **Unit tests (automatic):** the checking engine — prompt building, response
+  validation, diff, error handling. A fake provider is used, so no API key and no
+  network are needed. These run on every pull request.
+- **Rust tests (automatic):** the small pieces of logic that can run without a
+  desktop, such as the clipboard wait-with-timeout logic.
+- **Manual checklist (human):** everything that touches the real OS — hotkey, copy,
+  paste, focus, permissions. A checklist file (`docs/manual-tests.md`, created in M2)
+  lists the apps and steps, and it is run on Windows and macOS before each milestone
+  is merged.
+- **CI:** lint, unit tests, and a full build on Windows and macOS for every pull
+  request.
+
+## 8. Privacy and security
+
+- The selected text is sent only to the AI provider the user configured. Nothing is
+  sent anywhere else.
+- The API key lives only in the OS keychain. It is never written to the settings
+  file, to logs, or to the repository.
+- Naosu does not log the text it checks.
+- Tests never use a real API key.
+
+## 9. How we build it with Claude Code
+
+Naosu is built with an AI coding agent doing most of the typing and a human making
+the decisions and checking the results. These rules keep that fast and safe.
+
+### The loop for every milestone
+
+1. **Start a fresh session.** The agent reads `CLAUDE.md` and this plan. They are the
+   project's memory; chat history is not.
+2. **Plan first.** Ask the agent for a short plan for this one milestone (in plan
+   mode, so it changes nothing yet). Read it, correct it, then approve it.
+3. **Build in small steps** on a branch named after the milestone (for example
+   `m1-checking-engine`). Tests are written together with the code.
+4. **Let the agent check its own work.** It runs lint, unit tests and the build
+   before it says it is finished.
+5. **Human test.** Run the manual checklist on a real Windows machine and a real Mac.
+   Report problems back with the exact steps and the exact error text.
+6. **Review.** Run an agent code review on the diff, then read the diff yourself.
+7. **Merge, then update this plan** if anything was decided or changed.
+
+### Rules
+
+- **One milestone, one branch, one pull request.** Small diffs are easy to review and
+  easy to undo.
+- **Every task has a "done when" check.** An agent without a clear finish line either
+  stops too early or keeps adding things.
+- **Give the agent a way to verify.** Anything it can test itself (the checking
+  engine) it should test itself. Anything it cannot (hotkeys, focus, paste on a real
+  desktop) goes on the manual checklist. Code is structured so that as much as
+  possible falls in the first group.
+- **Keep `CLAUDE.md` short and current.** It holds the commands to run, the folder
+  layout, the conventions, and the "never do this" list. When the agent makes the
+  same mistake twice, add one line there.
+- **Decisions are written down.** New dependencies and design changes go into this
+  plan, with the reason. The agent proposes; the human decides.
+- **No secrets in the repository.** The agent works with the fake provider. Real-key
+  checks are run by the human.
+- **Read the Rust carefully.** It is the part of the code with the most power over
+  the system (key presses, clipboard, keychain), and it is the smallest, so reading
+  all of it is realistic.
+- **The agent says what it did not verify.** "Builds and unit tests pass; paste was
+  not tested on a real desktop" is a good report. "Done" is not.
+
+### Where the agent runs
+
+- **Cloud session:** good for M1 (pure JavaScript), documentation, reviews, and CI
+  work. It cannot open a Windows or macOS window.
+- **Local Claude Code on the Windows or Mac machine:** best for M2 to M6, because the
+  agent can run `npm run tauri dev` and see real build errors from that system.
