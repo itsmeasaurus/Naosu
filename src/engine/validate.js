@@ -23,6 +23,12 @@ function hasPlausibleLength(corrected, originalText) {
   return corrected.length <= longest && corrected.length >= shortest;
 }
 
+function keepOuterWhitespace(corrected, originalText) {
+  const leading = originalText.match(/^\s*/)[0];
+  const trailing = originalText.match(/\s*$/)[0];
+  return leading + corrected.trim() + trailing;
+}
+
 function invalid(message) {
   return new CheckError("INVALID_RESPONSE", message);
 }
@@ -42,7 +48,7 @@ export function validateResult(raw, originalText) {
   }
 
   return {
-    corrected: raw.corrected,
+    corrected: keepOuterWhitespace(raw.corrected, originalText),
     changes: raw.changes
       .filter((change) => originalText.includes(change.original))
       .map(({ original, replacement, reason }) => ({ original, replacement, reason })),

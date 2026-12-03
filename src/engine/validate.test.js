@@ -78,6 +78,11 @@ describe("validateResult", () => {
     expect(validateResult(raw, ORIGINAL).changes).toEqual(SAMPLE.changes);
   });
 
+  it("keeps the original leading and trailing whitespace", () => {
+    const raw = { corrected: "\nI have an apple.", changes: [] };
+    expect(validateResult(raw, "  I has a apple.\n").corrected).toBe("  I have an apple.\n");
+  });
+
   it("strips fields that are not part of the result shape", () => {
     const raw = {
       corrected: SAMPLE.corrected,
