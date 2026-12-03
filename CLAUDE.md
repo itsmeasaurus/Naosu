@@ -63,8 +63,12 @@ notes about what was changed.
 - `npm run check:sample -- "some text"` checks text against the real Claude API. It
   needs `ANTHROPIC_API_KEY` and is run by the owner only, never by the agent.
 
-Lint, format, build and `npm run tauri dev` arrive with milestone M0; add them here
-when they exist.
+- `npm run lint` checks JavaScript lint and format with Biome. `npm run format` fixes
+  what it can.
+- `npm run tauri dev` opens the app with live reload of the web page.
+- `npm run tauri build -- --no-bundle` builds the app without installers.
+- In `src-tauri/`: `cargo fmt --check`, `cargo clippy --all-targets -- -D warnings`
+  and `cargo test` check the Rust code.
 
 ## Folder layout
 
@@ -73,4 +77,7 @@ when they exist.
 - `src/engine/providers/` holds one file per AI provider. A provider only exposes
   `check(text)` and returns the raw result; validation and diff always happen in
   `checkText` in `src/engine/index.js`.
+- `src/index.html` is the web page the window loads. Tauri serves the `src/` folder
+  as it is, with no bundler.
+- `src-tauri/` is the Rust core and the Tauri config.
 - `scripts/` holds scripts that are run by hand.
