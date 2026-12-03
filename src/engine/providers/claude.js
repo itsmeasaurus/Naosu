@@ -7,6 +7,7 @@ export const DEFAULT_MODEL = "claude-haiku-5-5";
 const MAX_TOKENS = 16000;
 const TIMEOUT_MS = 60000;
 const MAX_RETRIES = 1;
+const TRUNCATED_STOP_REASONS = new Set(["max_tokens", "model_context_window_exceeded"]);
 
 const CHANGE_SCHEMA = {
   type: "object",
@@ -49,7 +50,7 @@ function readResult(response) {
   if (response.stop_reason === "refusal") {
     throw new CheckError("REFUSED", "The AI provider declined to check this text");
   }
-  if (response.stop_reason === "max_tokens") {
+  if (TRUNCATED_STOP_REASONS.has(response.stop_reason)) {
     throw new CheckError("TRUNCATED", "The answer was cut off before it finished");
   }
 

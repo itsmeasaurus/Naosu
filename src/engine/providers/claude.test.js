@@ -78,6 +78,7 @@ describe("createClaudeProvider", () => {
   it.each([
     ["a refusal", message({ stop_reason: "refusal", content: [] }), "REFUSED"],
     ["a cut-off answer", message({ stop_reason: "max_tokens" }), "TRUNCATED"],
+    ["a full context window", message({ stop_reason: "model_context_window_exceeded" }), "TRUNCATED"],
     ["no text block", message({ content: [{ type: "thinking", thinking: "" }] }), "INVALID_RESPONSE"],
     ["broken JSON", message({ content: [{ type: "text", text: '{"corrected": "I ha' }] }), "INVALID_RESPONSE"],
   ])("maps %s to %s", async (_label, response, code) => {
