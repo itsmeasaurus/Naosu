@@ -89,7 +89,7 @@ describe("createClaudeProvider", () => {
     ["a rejected key", new Anthropic.AuthenticationError(401, {}, "invalid x-api-key", new Headers()), "INVALID_KEY"],
     ["a rate limit", new Anthropic.RateLimitError(429, {}, "rate limited", new Headers()), "RATE_LIMITED"],
     ["a connection failure", new Anthropic.APIConnectionError({ message: "offline" }), "NETWORK"],
-    ["a timeout", new Anthropic.APIConnectionTimeoutError(), "NETWORK"],
+    ["a timeout", new Anthropic.APIConnectionTimeoutError(), "TIMEOUT"],
     ["a server error", new Anthropic.InternalServerError(500, {}, "boom", new Headers()), "PROVIDER_ERROR"],
     ["a bad request", new Anthropic.BadRequestError(400, {}, "bad", new Headers()), "PROVIDER_ERROR"],
   ])("maps %s to %s and keeps the cause", async (_label, error, code) => {

@@ -5,7 +5,7 @@ import { buildPrompt } from "../prompt.js";
 export const DEFAULT_MODEL = "claude-haiku-5-5";
 
 const MAX_TOKENS = 16000;
-const TIMEOUT_MS = 20000;
+const TIMEOUT_MS = 60000;
 const MAX_RETRIES = 1;
 
 const CHANGE_SCHEMA = {
@@ -35,6 +35,9 @@ function toCheckError(error) {
   }
   if (error instanceof Anthropic.RateLimitError) {
     return new CheckError("RATE_LIMITED", "Too many requests, try again shortly", { cause: error });
+  }
+  if (error instanceof Anthropic.APIConnectionTimeoutError) {
+    return new CheckError("TIMEOUT", "The AI provider took too long to answer", { cause: error });
   }
   if (error instanceof Anthropic.APIConnectionError) {
     return new CheckError("NETWORK", "Could not reach the AI provider", { cause: error });
