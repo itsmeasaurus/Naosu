@@ -1,24 +1,39 @@
 mod capture;
 mod clipboard;
 mod keys;
+mod placement;
 
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::mpsc;
 use std::thread;
 
-use tauri::{AppHandle, Runtime};
+use std::sync::Mutex;
+
+use tauri::{
+    AppHandle, Emitter, Manager, PhysicalPosition, PhysicalSize, Runtime, State, WebviewWindow,
+    window::Monitor,
+};
 use tauri_plugin_clipboard_manager::ClipboardExt;
 use tauri_plugin_global_shortcut::ShortcutState;
 
+use crate::capture::CaptureError;
 use crate::clipboard::SystemClipboard;
+use crate::placement::{Area, Point, Size};
 
 const HOTKEY: &str = "Control+Shift+Space";
+const POPUP: &str = "popup";
+const CURSOR_GAP: f64 = 12.0;
+const POPUP_MAX_HEIGHT: f64 = 400.0;
 
 static CAPTURING: AtomicBool = AtomicBool::new(false);
+
+#[derive(Default)]
+struct PopupAnchor(Mutex<Option<PhysicalPosition<f64>>>);
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     tauri::Builder::default()
+        .manage(PopupAnchor::default())
         .plugin(tauri_plugin_clipboard_manager::init())
         .plugin(
             tauri_plugin_global_shortcut::Builder::new()
@@ -34,8 +49,62 @@ pub fn run() {
                 })
                 .build(),
         )
+        .invoke_handler(tauri::generate_handler![dev_api_key, fit_popup])
         .run(tauri::generate_context!())
         .expect("error while running Naosu");
+}
+
+// Until the keychain arrives in M5, development builds take the key from the environment.
+#[tauri::command]
+fn dev_api_key() -> Option<String> {
+    if cfg!(debug_assertions) {
+        std::env::var("ANTHROPIC_API_KEY").ok()
+    } else {
+        None
+    }
+}
+
+#[tauri::command]
+fn fit_popup<R: Runtime>(
+    window: WebviewWindow<R>,
+    anchor: State<'_, PopupAnchor>,
+    content_height: f64,
+) -> Result<(), String> {
+    let cursor = *anchor.0.lock().map_err(|error| error.to_string())?;
+    resize_and_place(&window, cursor, content_height).map_err(|error| error.to_string())
+}
+
+// The popup is placed again from the saved cursor point after every resize, never from the
+// window's own position: on macOS a resize keeps the bottom edge fixed, and the position
+// can still be the one from the previous time the popup was open.
+fn resize_and_place<R: Runtime>(
+    window: &WebviewWindow<R>,
+    cursor: Option<PhysicalPosition<f64>>,
+    content_height: f64,
+) -> tauri::Result<()> {
+    let scale = window.scale_factor()?;
+    let width = window.outer_size()?.width;
+    let height = (content_height.min(POPUP_MAX_HEIGHT) * scale).round() as u32;
+    window.set_size(PhysicalSize::new(width, height))?;
+    let Some(cursor) = cursor else {
+        return Ok(());
+    };
+    let Some(monitor) = window.monitor_from_point(cursor.x, cursor.y)? else {
+        return Ok(());
+    };
+    let position = placement::popup_position(
+        Point {
+            x: cursor.x.round() as i32,
+            y: cursor.y.round() as i32,
+        },
+        Size {
+            width: width as i32,
+            height: height as i32,
+        },
+        work_area(&monitor),
+        (CURSOR_GAP * monitor.scale_factor()).round() as i32,
+    );
+    window.set_position(PhysicalPosition::new(position.x, position.y))
 }
 
 fn on_hotkey<R: Runtime>(app: AppHandle<R>) {
@@ -51,9 +120,11 @@ fn on_hotkey<R: Runtime>(app: AppHandle<R>) {
             capture::COPY_TIMEOUT,
         );
         CAPTURING.store(false, Ordering::Release);
-        match result {
-            Ok(text) => log_captured_text(&text),
-            Err(error) => eprintln!("Naosu: {error}"),
+        if let Err(error) = &result {
+            eprintln!("Naosu: {error}");
+        }
+        if let Err(error) = open_popup(&app, result) {
+            eprintln!("Naosu: could not open the popup: {error}");
         }
     });
 }
@@ -68,10 +139,33 @@ fn send_copy_on_main_thread<R: Runtime>(app: &AppHandle<R>) -> Result<(), String
     receiver.recv().map_err(|error| error.to_string())?
 }
 
-// Naosu never logs the text it checks. Development builds print it only so the hotkey
-// can be tested before the popup exists.
-fn log_captured_text(text: &str) {
-    if cfg!(debug_assertions) {
-        eprintln!("Naosu captured: {text:?}");
+// The popup is shown by its own page after it has drawn the new state and asked for its
+// size, so the previous result never flashes. It is only shown after the copy, because a
+// focused popup would receive the copy keys instead of the app that holds the selection.
+fn open_popup<R: Runtime>(
+    app: &AppHandle<R>,
+    capture: Result<String, CaptureError>,
+) -> tauri::Result<()> {
+    let cursor = app.cursor_position()?;
+    if let Ok(mut anchor) = app.state::<PopupAnchor>().0.lock() {
+        *anchor = Some(cursor);
+    }
+    match capture {
+        Ok(text) => app.emit_to(POPUP, "check-text", text),
+        Err(error) => app.emit_to(POPUP, "capture-failed", error.code()),
+    }
+}
+
+fn work_area(monitor: &Monitor) -> Area {
+    let area = monitor.work_area();
+    Area {
+        origin: Point {
+            x: area.position.x,
+            y: area.position.y,
+        },
+        size: Size {
+            width: area.size.width as i32,
+            height: area.size.height as i32,
+        },
     }
 }

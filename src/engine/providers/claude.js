@@ -70,7 +70,15 @@ export function createClaudeProvider({ apiKey, model = DEFAULT_MODEL, client } =
     throw new CheckError("INVALID_KEY", "No API key was given");
   }
   const anthropic =
-    client ?? new Anthropic({ apiKey, timeout: TIMEOUT_MS, maxRetries: MAX_RETRIES });
+    client ??
+    new Anthropic({
+      apiKey,
+      timeout: TIMEOUT_MS,
+      maxRetries: MAX_RETRIES,
+      // The SDK blocks browser use to protect keys on public web pages. Naosu runs in its
+      // own desktop window with the user's own key, which no one else can see.
+      dangerouslyAllowBrowser: true,
+    });
 
   return {
     async check(text) {

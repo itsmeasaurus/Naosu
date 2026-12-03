@@ -4,18 +4,28 @@
   "version": "0.1.0",
   "identifier": "io.github.itsmeasaurus.naosu",
   "build": {
-    "frontendDist": "../src"
+    "devUrl": "http://localhost:1420",
+    "frontendDist": "../dist",
+    "beforeDevCommand": "npm run dev",
+    "beforeBuildCommand": "npm run build"
   },
   "app": {
     "windows": [
       {
+        "label": "popup",
         "title": "Naosu",
-        "width": 480,
-        "height": 320
+        "width": 420,
+        "height": 400,
+        "visible": false,
+        "decorations": false,
+        "alwaysOnTop": true,
+        "skipTaskbar": true,
+        "resizable": false
       }
     ],
     "security": {
-      "csp": "default-src 'self'"
+      "csp": "default-src 'self'; connect-src 'self' ipc: http://ipc.localhost https://api.anthropic.com",
+      "devCsp": "default-src 'self'; connect-src 'self' ipc: http://ipc.localhost https://api.anthropic.com ws://localhost:1420; style-src 'self' 'unsafe-inline'"
     }
   },
   "bundle": {

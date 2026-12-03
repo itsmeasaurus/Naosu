@@ -86,6 +86,8 @@ Everything else is JavaScript, so most of the code is easy to read and easy to t
 | Diff | `diff` npm package (jsdiff) | Word-level diff for the highlights |
 | AI client | `@anthropic-ai/sdk` | Official Claude client; gives retries, timeouts and typed errors |
 | Response validation | Hand-written, no library | The response shape is small, so a schema library is not worth the dependency |
+| Bundler | Vite | Packs the engine and its npm packages into files the window can load; Tauri's own guides use it |
+| Tauri JS API | `@tauri-apps/api` | Official way for the page to talk to the Rust core |
 | JS lint and format | Biome | One small tool for both jobs, with almost no setup |
 | JS tests | Vitest | Fast, no configuration |
 | Rust tests | `cargo test` | Built in |
@@ -154,8 +156,7 @@ to; M0 still adds the Tauri scaffold, lint and format, and CI.
 
 ### Open questions
 
-1. **Popup position:** near the mouse cursor, or centred on the screen? Proposal: near
-   the cursor.
+None at the moment.
 
 ### Decided
 
@@ -179,6 +180,21 @@ to; M0 still adds the Tauri scaffold, lint and format, and CI.
   equals the old clipboard text.
 - **Logging the captured text:** development builds print it to the terminal for the
   M2 check. Release builds never print it.
+- **Popup position:** just below and to the right of the mouse pointer, moved inside the
+  screen when it would run off an edge. It is placed again from the saved pointer point
+  each time it changes size, because on macOS a resize keeps the bottom edge fixed.
+- **Popup size:** the height fits the content, up to 400 points, then it scrolls.
+- **Popup behaviour:** Esc or clicking elsewhere closes it. The top line shows the
+  corrected text with only the new words highlighted; removed words are shown in the
+  list of changes.
+- **API key until M5:** development builds read `ANTHROPIC_API_KEY` from the
+  environment. Release builds do not, and get the key from the keychain in M5.
+- **Claude client in the page:** the SDK's `dangerouslyAllowBrowser` option is turned on.
+  The SDK blocks browser use to protect keys on public web pages; Naosu's page runs only
+  on the user's computer with their own key. The page may only connect to
+  `api.anthropic.com`.
+- **Popup tests:** the popup's logic is unit tested as plain functions; drawing is checked
+  by hand. No fake browser library is added.
 - **App identifier:** `io.github.itsmeasaurus.naosu`, based on the GitHub repository,
   because there is no domain for the project.
 
