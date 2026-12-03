@@ -1,0 +1,17 @@
+{
+  "name": "naosu",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "vitest run",
+    "check:sample": "node scripts/check-sample.js"
+  },
+  "devDependencies": {
+    "vitest": "^5.1.0"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.8.0",
+    "diff": "^9.0.0"
+  }
+}
