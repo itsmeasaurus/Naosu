@@ -9,8 +9,12 @@ decisions. This file only holds the rules for working in the repository.
 
 ## Git
 
-The repository owner is the only author of every commit and pull request.
+The repository owner is the only author of every commit and pull request. This is
+important.
 
+- Every commit uses the owner's own git name and email as author and committer. Never
+  use a Claude, Anthropic or `noreply@anthropic.com` identity. Check with
+  `git log -1 --format='%an <%ae>'` after committing.
 - Never add a `Co-Authored-By` trailer, a "Generated with Claude Code" line, or any
   other AI attribution to commit messages, pull request titles or pull request
   descriptions.
