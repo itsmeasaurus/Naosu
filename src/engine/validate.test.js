@@ -58,7 +58,10 @@ describe("validateResult", () => {
   });
 
   it("rejects corrected text far longer than the original", () => {
-    expectInvalid({ corrected: "Sure! Here is the corrected text: " + "x".repeat(200), changes: [] });
+    expectInvalid({
+      corrected: `Sure! Here is the corrected text: ${"x".repeat(200)}`,
+      changes: [],
+    });
   });
 
   it("rejects corrected text far shorter than the original", () => {
@@ -73,7 +76,10 @@ describe("validateResult", () => {
   it("drops a change whose original words are not in the text and keeps the rest", () => {
     const raw = {
       ...SAMPLE,
-      changes: [...SAMPLE.changes, { original: "banana", replacement: "bananas", reason: "Plural" }],
+      changes: [
+        ...SAMPLE.changes,
+        { original: "banana", replacement: "bananas", reason: "Plural" },
+      ],
     };
     expect(validateResult(raw, ORIGINAL).changes).toEqual(SAMPLE.changes);
   });
@@ -81,7 +87,10 @@ describe("validateResult", () => {
   it("drops a change whose replacement is not in the corrected text", () => {
     const raw = {
       ...SAMPLE,
-      changes: [...SAMPLE.changes, { original: "apple", replacement: "pear", reason: "Wrong fruit" }],
+      changes: [
+        ...SAMPLE.changes,
+        { original: "apple", replacement: "pear", reason: "Wrong fruit" },
+      ],
     };
     expect(validateResult(raw, ORIGINAL).changes).toEqual(SAMPLE.changes);
   });

@@ -28,7 +28,11 @@ describe("diffText", () => {
   it.each([
     ["the sample sentence", "I has a apple.", "I have an apple."],
     ["punctuation changes", "Hello how are you", "Hello, how are you?"],
-    ["line breaks and spacing", "teh first line\n\n  second  line\t", "the first line\n\n  second  line\t"],
+    [
+      "line breaks and spacing",
+      "teh first line\n\n  second  line\t",
+      "the first line\n\n  second  line\t",
+    ],
     ["non-Latin text", "これはペンですす。", "これはペンです。"],
   ])("rebuilds both texts exactly for %s", (_label, original, corrected) => {
     const segments = diffText(original, corrected);

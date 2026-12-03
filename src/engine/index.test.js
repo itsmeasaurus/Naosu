@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { CheckError } from "./errors.js";
-import { MAX_TEXT_LENGTH, checkText } from "./index.js";
+import { checkText, MAX_TEXT_LENGTH } from "./index.js";
 import { createFakeProvider } from "./providers/fake.js";
 
 const SAMPLE = {
