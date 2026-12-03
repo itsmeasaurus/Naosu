@@ -9,10 +9,7 @@ export async function checkText(text, provider) {
     throw new CheckError("EMPTY_TEXT", "There is no text to check");
   }
   if ([...text].length > MAX_TEXT_LENGTH) {
-    throw new CheckError(
-      "TEXT_TOO_LONG",
-      `The text is longer than ${MAX_TEXT_LENGTH} characters`,
-    );
+    throw new CheckError("TEXT_TOO_LONG", `The text is longer than ${MAX_TEXT_LENGTH} characters`);
   }
 
   const raw = await provider.check(text);

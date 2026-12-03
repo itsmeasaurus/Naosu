@@ -1,7 +1,7 @@
 import Anthropic from "@anthropic-ai/sdk";
 import { describe, expect, it } from "vitest";
 import { buildPrompt } from "../prompt.js";
-import { DEFAULT_MODEL, RESULT_SCHEMA, createClaudeProvider } from "./claude.js";
+import { createClaudeProvider, DEFAULT_MODEL, RESULT_SCHEMA } from "./claude.js";
 
 const SAMPLE = {
   corrected: "I have an apple.",
@@ -78,21 +78,49 @@ describe("createClaudeProvider", () => {
   it.each([
     ["a refusal", message({ stop_reason: "refusal", content: [] }), "REFUSED"],
     ["a cut-off answer", message({ stop_reason: "max_tokens" }), "TRUNCATED"],
-    ["a full context window", message({ stop_reason: "model_context_window_exceeded" }), "TRUNCATED"],
-    ["no text block", message({ content: [{ type: "thinking", thinking: "" }] }), "INVALID_RESPONSE"],
-    ["broken JSON", message({ content: [{ type: "text", text: '{"corrected": "I ha' }] }), "INVALID_RESPONSE"],
+    [
+      "a full context window",
+      message({ stop_reason: "model_context_window_exceeded" }),
+      "TRUNCATED",
+    ],
+    [
+      "no text block",
+      message({ content: [{ type: "thinking", thinking: "" }] }),
+      "INVALID_RESPONSE",
+    ],
+    [
+      "broken JSON",
+      message({ content: [{ type: "text", text: '{"corrected": "I ha' }] }),
+      "INVALID_RESPONSE",
+    ],
   ])("maps %s to %s", async (_label, response, code) => {
     const provider = createClaudeProvider({ client: standInClient({ response }) });
     await expect(provider.check("I has a apple.")).rejects.toMatchObject({ code });
   });
 
   it.each([
-    ["a rejected key", new Anthropic.AuthenticationError(401, {}, "invalid x-api-key", new Headers()), "INVALID_KEY"],
-    ["a rate limit", new Anthropic.RateLimitError(429, {}, "rate limited", new Headers()), "RATE_LIMITED"],
+    [
+      "a rejected key",
+      new Anthropic.AuthenticationError(401, {}, "invalid x-api-key", new Headers()),
+      "INVALID_KEY",
+    ],
+    [
+      "a rate limit",
+      new Anthropic.RateLimitError(429, {}, "rate limited", new Headers()),
+      "RATE_LIMITED",
+    ],
     ["a connection failure", new Anthropic.APIConnectionError({ message: "offline" }), "NETWORK"],
     ["a timeout", new Anthropic.APIConnectionTimeoutError(), "TIMEOUT"],
-    ["a server error", new Anthropic.InternalServerError(500, {}, "boom", new Headers()), "PROVIDER_ERROR"],
-    ["a bad request", new Anthropic.BadRequestError(400, {}, "bad", new Headers()), "PROVIDER_ERROR"],
+    [
+      "a server error",
+      new Anthropic.InternalServerError(500, {}, "boom", new Headers()),
+      "PROVIDER_ERROR",
+    ],
+    [
+      "a bad request",
+      new Anthropic.BadRequestError(400, {}, "bad", new Headers()),
+      "PROVIDER_ERROR",
+    ],
   ])("maps %s to %s and keeps the cause", async (_label, error, code) => {
     const provider = createClaudeProvider({ client: standInClient({ error }) });
     await expect(provider.check("I has a apple.")).rejects.toMatchObject({ code, cause: error });

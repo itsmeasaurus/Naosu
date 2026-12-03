@@ -86,6 +86,7 @@ Everything else is JavaScript, so most of the code is easy to read and easy to t
 | Diff | `diff` npm package (jsdiff) | Word-level diff for the highlights |
 | AI client | `@anthropic-ai/sdk` | Official Claude client; gives retries, timeouts and typed errors |
 | Response validation | Hand-written, no library | The response shape is small, so a schema library is not worth the dependency |
+| JS lint and format | Biome | One small tool for both jobs, with almost no setup |
 | JS tests | Vitest | Fast, no configuration |
 | Rust tests | `cargo test` | Built in |
 | CI | GitHub Actions | Free Windows and macOS build machines |
@@ -161,6 +162,13 @@ to; M0 still adds the Tauri scaffold, lint and format, and CI.
 - **First AI provider:** Claude, default model `claude-haiku-5-5`, with the model name
   editable in settings. Each provider is one file under `src/engine/providers/`.
 - **Maximum text length** for one check: 5,000 characters.
+- **Lint and format:** Biome for JavaScript, chosen over ESLint plus Prettier because
+  one tool does both jobs with less setup. It follows the existing style (two spaces,
+  lines up to 100 characters). Markdown is left out, because Biome pads table columns
+  and makes `PLAN.md` hard to edit. Rust uses the built-in `cargo fmt` and
+  `cargo clippy`.
+- **App identifier:** `io.github.itsmeasaurus.naosu`, based on the GitHub repository,
+  because there is no domain for the project.
 
 ## 7. Testing
 
