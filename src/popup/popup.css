@@ -1,0 +1,105 @@
+:root {
+  color-scheme: light dark;
+  --text: #1d1d1f;
+  --muted: #6e6e73;
+  --surface: #ffffff;
+  --border: #d2d2d7;
+  --added-text: #0b6b2f;
+  --added-bg: #dff5e5;
+  --removed-text: #a1271b;
+  --removed-bg: #fbe3e0;
+  --error: #a1271b;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --text: #f5f5f7;
+    --muted: #a1a1a6;
+    --surface: #1f1f22;
+    --border: #3a3a3f;
+    --added-text: #8fe3a8;
+    --added-bg: #163a22;
+    --removed-text: #f4a199;
+    --removed-bg: #4a1d19;
+    --error: #f4a199;
+  }
+}
+
+html,
+body {
+  margin: 0;
+  height: 100%;
+}
+
+body {
+  background: var(--surface);
+  color: var(--text);
+  font:
+    14px / 1.5 system-ui,
+    -apple-system,
+    "Segoe UI",
+    sans-serif;
+  border: 1px solid var(--border);
+  box-sizing: border-box;
+  overflow: auto;
+  user-select: none;
+  cursor: default;
+}
+
+naosu-popup {
+  display: block;
+  padding: 14px 16px 10px;
+}
+
+p {
+  margin: 0 0 10px;
+}
+
+.status {
+  color: var(--muted);
+}
+
+.error {
+  color: var(--error);
+}
+
+.corrected {
+  font-size: 15px;
+  white-space: pre-wrap;
+}
+
+ins {
+  color: var(--added-text);
+  background: var(--added-bg);
+  text-decoration: none;
+  border-radius: 3px;
+}
+
+del {
+  color: var(--removed-text);
+  background: var(--removed-bg);
+  border-radius: 3px;
+}
+
+.changes {
+  margin: 0 0 10px;
+  padding: 10px 0 0;
+  border-top: 1px solid var(--border);
+  list-style: none;
+}
+
+.changes li {
+  margin-bottom: 8px;
+}
+
+.reason {
+  margin: 2px 0 0;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.hint {
+  margin: 0;
+  color: var(--muted);
+  font-size: 12px;
+}

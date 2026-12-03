@@ -20,6 +20,15 @@ pub enum CaptureError {
     NothingCopied,
 }
 
+impl CaptureError {
+    pub fn code(&self) -> &'static str {
+        match self {
+            CaptureError::CopyFailed(_) => "COPY_FAILED",
+            CaptureError::NothingCopied => "NOTHING_COPIED",
+        }
+    }
+}
+
 impl fmt::Display for CaptureError {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
