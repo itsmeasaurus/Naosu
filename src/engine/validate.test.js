@@ -78,6 +78,19 @@ describe("validateResult", () => {
     expect(validateResult(raw, ORIGINAL).changes).toEqual(SAMPLE.changes);
   });
 
+  it("drops a change whose replacement is not in the corrected text", () => {
+    const raw = {
+      ...SAMPLE,
+      changes: [...SAMPLE.changes, { original: "apple", replacement: "pear", reason: "Wrong fruit" }],
+    };
+    expect(validateResult(raw, ORIGINAL).changes).toEqual(SAMPLE.changes);
+  });
+
+  it("returns no changes when the corrected text is unchanged", () => {
+    const raw = { corrected: ORIGINAL, changes: SAMPLE.changes };
+    expect(validateResult(raw, ORIGINAL)).toEqual({ corrected: ORIGINAL, changes: [] });
+  });
+
   it("keeps the original leading and trailing whitespace", () => {
     const raw = { corrected: "\nI have an apple.", changes: [] };
     expect(validateResult(raw, "  I has a apple.\n").corrected).toBe("  I have an apple.\n");

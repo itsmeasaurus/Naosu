@@ -47,10 +47,18 @@ export function validateResult(raw, originalText) {
     throw invalid("The corrected text is far longer or shorter than the original");
   }
 
+  const corrected = keepOuterWhitespace(raw.corrected, originalText);
+  if (corrected === originalText) {
+    return { corrected, changes: [] };
+  }
+
   return {
-    corrected: keepOuterWhitespace(raw.corrected, originalText),
+    corrected,
     changes: raw.changes
-      .filter((change) => originalText.includes(change.original))
+      .filter(
+        (change) =>
+          originalText.includes(change.original) && corrected.includes(change.replacement),
+      )
       .map(({ original, replacement, reason }) => ({ original, replacement, reason })),
   };
 }
