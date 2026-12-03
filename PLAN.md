@@ -84,6 +84,8 @@ Everything else is JavaScript, so most of the code is easy to read and easy to t
 | API key storage | `keyring` crate | Uses Windows Credential Manager and macOS Keychain |
 | Settings | `tauri-plugin-store` | Simple JSON settings file (never holds the API key) |
 | Diff | `diff` npm package (jsdiff) | Word-level diff for the highlights |
+| AI client | `@anthropic-ai/sdk` | Official Claude client; gives retries, timeouts and typed errors |
+| Response validation | Hand-written, no library | The response shape is small, so a schema library is not worth the dependency |
 | JS tests | Vitest | Fast, no configuration |
 | Rust tests | `cargo test` | Built in |
 | CI | GitHub Actions | Free Windows and macOS build machines |
@@ -132,6 +134,9 @@ that both the human and the agent know when to stop.
 M1 comes before the OS work on purpose. It has no dependency on Windows or macOS, so
 it can be built and fully tested anywhere, and it proves the AI part early.
 
+M1 was built before M0. It created `package.json` and Vitest, so M0 no longer needs
+to; M0 still adds the Tauri scaffold, lint and format, and CI.
+
 ## 6. Risks and open questions
 
 ### Risks
@@ -148,12 +153,14 @@ it can be built and fully tested anywhere, and it proves the AI part early.
 
 ### Open questions
 
-1. **Which AI provider ships first?** Proposal: Claude (a small, fast model such as
-   Claude Haiku as the default, with the model name editable in settings). The provider
-   interface keeps other providers easy to add.
-2. **Popup position:** near the mouse cursor, or centred on the screen? Proposal: near
+1. **Popup position:** near the mouse cursor, or centred on the screen? Proposal: near
    the cursor.
-3. **Maximum text length** for one check. Proposal: about 5,000 characters to start.
+
+### Decided
+
+- **First AI provider:** Claude, default model `claude-haiku-5-5`, with the model name
+  editable in settings. Each provider is one file under `src/engine/providers/`.
+- **Maximum text length** for one check: 5,000 characters.
 
 ## 7. Testing
 
