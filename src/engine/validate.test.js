@@ -86,6 +86,14 @@ describe("validateResult", () => {
     expect(validateResult(raw, ORIGINAL).changes).toEqual(SAMPLE.changes);
   });
 
+  it.each([
+    ["an empty original", { original: "", replacement: ",", reason: "Missing comma" }],
+    ["no actual change", { original: "apple", replacement: "apple", reason: "Spelling" }],
+  ])("drops a change with %s", (_label, change) => {
+    const raw = { ...SAMPLE, changes: [...SAMPLE.changes, change] };
+    expect(validateResult(raw, ORIGINAL).changes).toEqual(SAMPLE.changes);
+  });
+
   it("returns no changes when the corrected text is unchanged", () => {
     const raw = { corrected: ORIGINAL, changes: SAMPLE.changes };
     expect(validateResult(raw, ORIGINAL)).toEqual({ corrected: ORIGINAL, changes: [] });

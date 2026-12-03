@@ -57,7 +57,10 @@ export function validateResult(raw, originalText) {
     changes: raw.changes
       .filter(
         (change) =>
-          originalText.includes(change.original) && corrected.includes(change.replacement),
+          change.original !== "" &&
+          change.original !== change.replacement &&
+          originalText.includes(change.original) &&
+          corrected.includes(change.replacement),
       )
       .map(({ original, replacement, reason }) => ({ original, replacement, reason })),
   };
