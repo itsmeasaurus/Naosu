@@ -56,6 +56,13 @@ describe("checkText", () => {
     await expect(checkText(text, provider)).resolves.toMatchObject({ corrected: text });
   });
 
+  it("counts emoji as one character each for the length limit", async () => {
+    const text = "😀".repeat(MAX_TEXT_LENGTH);
+    const provider = createFakeProvider({ result: { corrected: text, changes: [] } });
+
+    await expect(checkText(text, provider)).resolves.toMatchObject({ corrected: text });
+  });
+
   it("reports a broken provider response as INVALID_RESPONSE", async () => {
     const provider = createFakeProvider({ result: { corrected: 42 } });
     await expect(checkText("I has a apple.", provider)).rejects.toMatchObject({

@@ -8,7 +8,7 @@ export async function checkText(text, provider) {
   if (typeof text !== "string" || text.trim() === "") {
     throw new CheckError("EMPTY_TEXT", "There is no text to check");
   }
-  if (text.length > MAX_TEXT_LENGTH) {
+  if ([...text].length > MAX_TEXT_LENGTH) {
     throw new CheckError(
       "TEXT_TOO_LONG",
       `The text is longer than ${MAX_TEXT_LENGTH} characters`,
