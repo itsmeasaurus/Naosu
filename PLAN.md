@@ -144,7 +144,7 @@ to; M0 still adds the Tauri scaffold, lint and format, and CI.
 
 | Risk | Plan |
 |---|---|
-| **Focus.** If the popup takes keyboard focus, the paste on Accept goes to the wrong window. | Remember the original app in M2, and return focus to it before pasting in M4. This is the trickiest part of the project, so M4 gets extra manual testing. |
+| **Focus.** If the popup takes keyboard focus, the paste on Accept goes to the wrong window. | Remember the original app and return focus to it before pasting, both in M4. This is the trickiest part of the project, so M4 gets extra manual testing. |
 | **Clipboard timing.** After the simulated copy, the clipboard does not change instantly, and some apps are slow. | Wait for the clipboard to change, with a timeout, rather than using a fixed delay. |
 | **Apps that block simulated keys** (some password fields, admin windows, remote desktops). | Detect "nothing was copied" and show a friendly message. Do not try to work around it. |
 | **macOS permission.** Simulating key presses needs the Accessibility permission. | First-run guide in M5 that explains why and opens the right settings page. |
@@ -167,6 +167,18 @@ to; M0 still adds the Tauri scaffold, lint and format, and CI.
   lines up to 100 characters). Markdown is left out, because Biome pads table columns
   and makes `PLAN.md` hard to edit. Rust uses the built-in `cargo fmt` and
   `cargo clippy`.
+- **Hotkey:** Ctrl+Shift+Space on both systems, because few apps use it. Cmd+Shift+Space
+  was tried first, but newer macOS versions use it to open Siri. It becomes a setting in
+  M5.
+- **Clipboard restore:** only plain text and images are saved and put back. Other kinds,
+  such as copied files or formatted text, are lost or become plain text. The plugin
+  supports only these two, and they cover almost all real use.
+- **Remembering the front app** moved from M2 to M4, where it is used, to keep M2 small.
+- **Capture timing:** the clipboard is cleared before the copy, then read every 20 ms
+  for up to one second. Clearing it first is the only way to notice a copy of text that
+  equals the old clipboard text.
+- **Logging the captured text:** development builds print it to the terminal for the
+  M2 check. Release builds never print it.
 - **App identifier:** `io.github.itsmeasaurus.naosu`, based on the GitHub repository,
   because there is no domain for the project.
 
