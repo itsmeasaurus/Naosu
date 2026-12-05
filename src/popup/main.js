@@ -9,6 +9,8 @@ import "./naosu-popup.js";
 const popup = document.querySelector("naosu-popup");
 const appWindow = getCurrentWindow();
 let latestCheck = 0;
+let correction = null;
+let enterIsDown = false;
 
 const BORDER_HEIGHT = 2;
 
@@ -26,12 +28,15 @@ async function present(draw) {
 
 listen("check-text", async ({ payload: text }) => {
   const check = ++latestCheck;
+  correction = null;
   await present(() => popup.showLoading());
   try {
     const provider = createClaudeProvider({ apiKey: await invoke("dev_api_key") });
     const result = await checkText(text, provider);
     if (check === latestCheck) {
-      await render(() => popup.showResult(describeResult(result)));
+      const view = describeResult(result);
+      correction = view.hasChanges ? result.corrected : null;
+      await render(() => popup.showResult(view));
     }
   } catch (error) {
     if (check === latestCheck) {
@@ -43,13 +48,39 @@ listen("check-text", async ({ payload: text }) => {
 
 listen("capture-failed", async ({ payload: code }) => {
   latestCheck++;
+  correction = null;
   await present(() => popup.showError(describeCaptureError(code)));
 });
 
+async function accept() {
+  if (correction === null) {
+    return;
+  }
+  const text = correction;
+  correction = null;
+  await invoke("accept_correction", { text });
+}
+
+popup.addEventListener("accept", accept);
+
 window.addEventListener("keydown", (event) => {
   if (event.key === "Escape") {
-    appWindow.hide();
+    invoke("close_popup");
+  } else if (event.key === "Enter") {
+    enterIsDown = true;
   }
 });
 
-window.addEventListener("blur", () => appWindow.hide());
+// Enter accepts on key up, not key down: the original app is in front again before the
+// paste, and a still-held Enter would type a new line over the selection there.
+window.addEventListener("keyup", (event) => {
+  if (event.key === "Enter" && enterIsDown) {
+    enterIsDown = false;
+    accept();
+  }
+});
+
+window.addEventListener("blur", () => {
+  enterIsDown = false;
+  appWindow.hide();
+});

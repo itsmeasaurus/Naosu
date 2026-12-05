@@ -2060,10 +2060,13 @@ name = "naosu"
 version = "0.1.0"
 dependencies = [
  "enigo",
+ "objc2",
+ "objc2-app-kit",
  "tauri",
  "tauri-build",
  "tauri-plugin-clipboard-manager",
  "tauri-plugin-global-shortcut",
+ "windows 0.62.2",
 ]
 
 [[package]]

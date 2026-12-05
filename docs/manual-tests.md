@@ -41,3 +41,22 @@ Put the mouse pointer at the end of the selection before pressing the hotkey.
 | 6 | Start the app with a real key. Select `I has a apple.` and press the hotkey. | "Checking…" shows at once. Then the popup shows `I have an apple.` with the new words highlighted, and a list of changes with reasons. It stays in the same place as it grows. |
 | 7 | With a real key, select a sentence with no mistakes and press the hotkey. | The popup says "No mistakes found." |
 | 8 | Check the popup in both light and dark mode. | Text and highlights are readable in both. |
+
+## M4: apply
+
+These tests need a real key. Before each test, copy the word `before`, so you can check
+that the old clipboard comes back.
+
+Run tests 1 to 6 in TextEdit on macOS and Notepad on Windows.
+
+| # | Steps | Expected |
+|---|---|---|
+| 1 | Select `I has a apple.` and press the hotkey. When the correction shows, press Enter. | The popup closes, the editor is in front again, and the sentence becomes `I have an apple.`. Pasting afterwards gives `before`. |
+| 2 | Do the same, but click the Accept button. | Same as test 1. |
+| 3 | Select `I has a apple.`, press the hotkey, then hold Enter for a second before letting go. | The sentence is replaced once, and no new line is added. |
+| 4 | Select `I has a apple.`, press the hotkey, then press Esc. | The popup closes, the editor is in front again, and the selection is unchanged. Typing goes into the editor. |
+| 5 | Select `I has a apple.`, press the hotkey, then click somewhere in the editor. | The popup closes and nothing is pasted. |
+| 6 | Select a sentence with no mistakes and press the hotkey. Press Enter. | Nothing happens; the popup still says "No mistakes found." Esc closes it. |
+
+Other apps are checked through daily use. When the paste goes wrong in one, write down
+the app and what happened.
