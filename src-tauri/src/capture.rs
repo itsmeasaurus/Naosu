@@ -2,17 +2,10 @@ use std::fmt;
 use std::thread;
 use std::time::{Duration, Instant};
 
+use crate::clipboard::Clipboard;
+
 pub const COPY_TIMEOUT: Duration = Duration::from_millis(1000);
 const POLL_INTERVAL: Duration = Duration::from_millis(20);
-
-pub trait Clipboard {
-    type Snapshot;
-
-    fn snapshot(&self) -> Self::Snapshot;
-    fn clear(&self);
-    fn read_text(&self) -> Option<String>;
-    fn restore(&self, snapshot: Self::Snapshot);
-}
 
 #[derive(Debug, PartialEq, Eq)]
 pub enum CaptureError {
@@ -106,6 +99,11 @@ mod tests {
 
         fn clear(&self) {
             *self.content.borrow_mut() = None;
+        }
+
+        fn write_text(&self, text: &str) -> Result<(), String> {
+            *self.content.borrow_mut() = Some(text.to_string());
+            Ok(())
         }
 
         fn read_text(&self) -> Option<String> {
