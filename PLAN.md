@@ -130,7 +130,7 @@ that both the human and the agent know when to stop.
 | M1 | Checking engine | Prompt builder, provider client, response validation, diff | Unit tests pass against a fake provider, and a small script corrects a sample sentence with a real key |
 | M2 | Hotkey and capture | Global hotkey, simulated copy, clipboard save and restore | Pressing the hotkey in Notepad and TextEdit logs the selected text, and the old clipboard content is still there afterwards |
 | M3 | Popup | Popup window with loading, result, and error states; highlighted changes with reasons | Hotkey → popup shows a real correction for the selected text |
-| M4 | Apply | Return focus to the original app, paste the correction, restore the clipboard | Accept replaces the selection correctly in five different apps on each system |
+| M4 | Apply | Return focus to the original app, paste the correction, restore the clipboard | Accept replaces the selection correctly in TextEdit on macOS and Notepad on Windows; other apps are checked through daily use |
 | M5 | Settings and tray | Settings window, API key in the keychain, hotkey and model options, tray menu, launch at startup, first-run guide (including the macOS Accessibility permission) | A fresh install can be set up and used without touching any file by hand |
 | M6 | Packaging | App icon, installers (`.msi` / `.dmg`) built by CI on a version tag | Both installers download from a GitHub release and install cleanly |
 
@@ -195,6 +195,22 @@ None at the moment.
   `api.anthropic.com`.
 - **Popup tests:** the popup's logic is unit tested as plain functions; drawing is checked
   by hand. No fake browser library is added.
+- **Returning to the original app:** when the hotkey is pressed, Naosu remembers which
+  app is in front. On Accept it brings that app back and waits until it is in front
+  before pasting; on Esc it brings it back too. Clicking elsewhere closes the popup
+  without moving focus, because the user chose where to go. This needs `objc2` and
+  `objc2-app-kit` on macOS and `windows` on Windows, at the versions Tauri already uses,
+  so they add almost nothing to the build. Hiding Naosu and trusting the system to bring
+  back the previous app was simpler but less reliable when several windows are open.
+- **Paste:** the correction is put on the clipboard, Cmd+V or Ctrl+V is sent, and the old
+  clipboard is put back 300 ms later. Apps read the clipboard at their own pace and give
+  no signal when they are done, so restoring too early would paste the old content.
+- **Accept keys:** Enter or the Accept button accepts, Esc cancels. Enter acts when it is
+  released, because the original app is in front again by then, and a still-held Enter
+  would type a new line over the selection.
+- **Apps for the M4 check:** only TextEdit on macOS and Notepad on Windows, instead of five
+  apps on each system. Naosu is for the owner's own use for now, so problems in other
+  apps are found through daily use and fixed as they come up.
 - **App identifier:** `io.github.itsmeasaurus.naosu`, based on the GitHub repository,
   because there is no domain for the project.
 

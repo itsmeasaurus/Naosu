@@ -9,6 +9,8 @@
   --removed-text: #a1271b;
   --removed-bg: #fbe3e0;
   --error: #a1271b;
+  --accent: #0a66d8;
+  --accent-text: #ffffff;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -22,6 +24,8 @@
     --removed-text: #f4a199;
     --removed-bg: #4a1d19;
     --error: #f4a199;
+    --accent: #3d8bfd;
+    --accent-text: #ffffff;
   }
 }
 
@@ -96,6 +100,26 @@ del {
   margin: 2px 0 0;
   color: var(--muted);
   font-size: 13px;
+}
+
+.footer {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.accept {
+  padding: 4px 14px;
+  border: none;
+  border-radius: 6px;
+  background: var(--accent);
+  color: var(--accent-text);
+  font: inherit;
+  font-size: 13px;
+}
+
+.accept:active {
+  filter: brightness(0.9);
 }
 
 .hint {

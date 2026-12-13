@@ -2,7 +2,15 @@ use tauri::Runtime;
 use tauri::image::Image;
 use tauri_plugin_clipboard_manager::Clipboard as PluginClipboard;
 
-use crate::capture::Clipboard;
+pub trait Clipboard {
+    type Snapshot;
+
+    fn snapshot(&self) -> Self::Snapshot;
+    fn clear(&self);
+    fn write_text(&self, text: &str) -> Result<(), String>;
+    fn read_text(&self) -> Option<String>;
+    fn restore(&self, snapshot: Self::Snapshot);
+}
 
 pub enum Snapshot {
     Text(String),
@@ -31,6 +39,10 @@ impl<R: Runtime> Clipboard for SystemClipboard<'_, R> {
         if let Err(error) = self.0.clear() {
             eprintln!("Naosu: could not clear the clipboard: {error}");
         }
+    }
+
+    fn write_text(&self, text: &str) -> Result<(), String> {
+        self.0.write_text(text).map_err(|error| error.to_string())
     }
 
     fn read_text(&self) -> Option<String> {

@@ -1,13 +1,14 @@
+mod apply;
 mod capture;
 mod clipboard;
+mod focus;
 mod keys;
 mod placement;
 
+use std::sync::Mutex;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::mpsc;
 use std::thread;
-
-use std::sync::Mutex;
 
 use tauri::{
     AppHandle, Emitter, Manager, PhysicalPosition, PhysicalSize, Runtime, State, WebviewWindow,
@@ -18,6 +19,7 @@ use tauri_plugin_global_shortcut::ShortcutState;
 
 use crate::capture::CaptureError;
 use crate::clipboard::SystemClipboard;
+use crate::focus::FrontApp;
 use crate::placement::{Area, Point, Size};
 
 const HOTKEY: &str = "Control+Shift+Space";
@@ -25,15 +27,32 @@ const POPUP: &str = "popup";
 const CURSOR_GAP: f64 = 12.0;
 const POPUP_MAX_HEIGHT: f64 = 400.0;
 
-static CAPTURING: AtomicBool = AtomicBool::new(false);
+// Capture and paste both borrow the clipboard, so only one of them may run at a time.
+static BUSY: AtomicBool = AtomicBool::new(false);
 
 #[derive(Default)]
 struct PopupAnchor(Mutex<Option<PhysicalPosition<f64>>>);
+
+#[derive(Default)]
+struct OriginalApp(Mutex<Option<FrontApp>>);
+
+impl OriginalApp {
+    fn set(&self, app: Option<FrontApp>) {
+        if let Ok(mut original) = self.0.lock() {
+            *original = app;
+        }
+    }
+
+    fn take(&self) -> Option<FrontApp> {
+        self.0.lock().ok().and_then(|mut original| original.take())
+    }
+}
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     tauri::Builder::default()
         .manage(PopupAnchor::default())
+        .manage(OriginalApp::default())
         .plugin(tauri_plugin_clipboard_manager::init())
         .plugin(
             tauri_plugin_global_shortcut::Builder::new()
@@ -49,7 +68,12 @@ pub fn run() {
                 })
                 .build(),
         )
-        .invoke_handler(tauri::generate_handler![dev_api_key, fit_popup])
+        .invoke_handler(tauri::generate_handler![
+            dev_api_key,
+            fit_popup,
+            accept_correction,
+            close_popup
+        ])
         .run(tauri::generate_context!())
         .expect("error while running Naosu");
 }
@@ -107,19 +131,65 @@ fn resize_and_place<R: Runtime>(
     window.set_position(PhysicalPosition::new(position.x, position.y))
 }
 
+#[tauri::command]
+fn accept_correction<R: Runtime>(
+    app: AppHandle<R>,
+    window: WebviewWindow<R>,
+    original: State<'_, OriginalApp>,
+    text: String,
+) -> Result<(), String> {
+    let original = original
+        .take()
+        .ok_or("the app that held the selection is not known")?;
+    window.hide().map_err(|error| error.to_string())?;
+    if BUSY.swap(true, Ordering::AcqRel) {
+        return Err("Naosu is still busy with the last request".to_string());
+    }
+    // Waiting for the original app and the clipboard blocks, and commands without async run
+    // on the main thread, which also has to send the paste keys.
+    thread::spawn(move || {
+        let clipboard = SystemClipboard(app.clipboard());
+        let result = apply::paste_text(
+            &clipboard,
+            &text,
+            || original.bring_back(),
+            || send_keys_on_main_thread(&app, keys::send_paste),
+            apply::PASTE_SETTLE,
+        );
+        BUSY.store(false, Ordering::Release);
+        if let Err(error) = result {
+            eprintln!("Naosu: {error}");
+        }
+    });
+    Ok(())
+}
+
+#[tauri::command]
+fn close_popup<R: Runtime>(
+    window: WebviewWindow<R>,
+    original: State<'_, OriginalApp>,
+) -> Result<(), String> {
+    window.hide().map_err(|error| error.to_string())?;
+    if let Some(original) = original.take() {
+        original.activate();
+    }
+    Ok(())
+}
+
 fn on_hotkey<R: Runtime>(app: AppHandle<R>) {
-    if CAPTURING.swap(true, Ordering::AcqRel) {
+    if BUSY.swap(true, Ordering::AcqRel) {
         return;
     }
+    app.state::<OriginalApp>().set(FrontApp::current());
     // Reading the clipboard can block, so it must stay off the main thread.
     thread::spawn(move || {
         let clipboard = SystemClipboard(app.clipboard());
         let result = capture::capture_selection(
             &clipboard,
-            || send_copy_on_main_thread(&app),
+            || send_keys_on_main_thread(&app, keys::send_copy),
             capture::COPY_TIMEOUT,
         );
-        CAPTURING.store(false, Ordering::Release);
+        BUSY.store(false, Ordering::Release);
         if let Err(error) = &result {
             eprintln!("Naosu: {error}");
         }
@@ -130,10 +200,13 @@ fn on_hotkey<R: Runtime>(app: AppHandle<R>) {
 }
 
 // enigo reads the keyboard layout on macOS, and that system call must run on the main thread.
-fn send_copy_on_main_thread<R: Runtime>(app: &AppHandle<R>) -> Result<(), String> {
+fn send_keys_on_main_thread<R: Runtime>(
+    app: &AppHandle<R>,
+    send_keys: fn() -> Result<(), String>,
+) -> Result<(), String> {
     let (sender, receiver) = mpsc::channel();
     app.run_on_main_thread(move || {
-        let _ = sender.send(keys::send_copy());
+        let _ = sender.send(send_keys());
     })
     .map_err(|error| error.to_string())?;
     receiver.recv().map_err(|error| error.to_string())?
