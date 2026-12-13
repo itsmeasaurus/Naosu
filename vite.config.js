@@ -1,3 +1,4 @@
+import { fileURLToPath } from "node:url";
 import { defineConfig } from "vite";
 
 export default defineConfig({
@@ -10,5 +11,11 @@ export default defineConfig({
   build: {
     outDir: "../dist",
     emptyOutDir: true,
+    rolldownOptions: {
+      input: {
+        popup: fileURLToPath(new URL("src/index.html", import.meta.url)),
+        settings: fileURLToPath(new URL("src/settings.html", import.meta.url)),
+      },
+    },
   },
 });

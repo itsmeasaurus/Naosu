@@ -3,7 +3,7 @@ import { listen } from "@tauri-apps/api/event";
 import { getCurrentWindow } from "@tauri-apps/api/window";
 import { checkText } from "../engine/index.js";
 import { createClaudeProvider } from "../engine/providers/claude.js";
-import { describeCaptureError, describeCheckError, describeResult } from "./view.js";
+import { describeCaptureError, describeCheckError, describeResult, NO_API_KEY } from "./view.js";
 import "./naosu-popup.js";
 
 const popup = document.querySelector("naosu-popup");
@@ -31,7 +31,14 @@ listen("check-text", async ({ payload: text }) => {
   correction = null;
   await present(() => popup.showLoading());
   try {
-    const provider = createClaudeProvider({ apiKey: await invoke("dev_api_key") });
+    const [apiKey, model] = await Promise.all([invoke("api_key"), invoke("model")]);
+    if (!apiKey) {
+      if (check === latestCheck) {
+        await render(() => popup.showError(NO_API_KEY));
+      }
+      return;
+    }
+    const provider = createClaudeProvider({ apiKey, model: model ?? undefined });
     const result = await checkText(text, provider);
     if (check === latestCheck) {
       const view = describeResult(result);

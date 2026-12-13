@@ -8,6 +8,9 @@ const CAPTURE_ERRORS = {
 
 const UNKNOWN_ERROR = "Something went wrong while checking the text.";
 
+export const NO_API_KEY =
+  "No API key is saved. Open Settings from the Naosu icon in the menu bar or system tray.";
+
 export function describeResult({ diff, changes }) {
   return {
     hasChanges: diff.some((segment) => segment.type !== "equal"),
