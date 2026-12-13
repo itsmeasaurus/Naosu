@@ -64,9 +64,10 @@ notes about what was changed.
   needs `ANTHROPIC_API_KEY` and is run by the owner only, never by the agent.
 - `npm run lint` checks JavaScript lint and format with Biome. `npm run format` fixes
   what it can.
-- `npm run tauri dev` opens the app with live reload of the web page. The popup only
-  gets a real answer when the owner starts it with `ANTHROPIC_API_KEY` set; without it,
-  the popup shows "No API key was given.", which is enough to test everything else.
+- `npm run tauri dev` opens the app with live reload of the web page. The popup gets a
+  real answer when a key is saved in Settings, or when the owner starts it with
+  `ANTHROPIC_API_KEY` set, which development builds prefer. Without a key, the popup says
+  that no API key is saved, which is enough to test everything else.
 - `npm run tauri build -- --no-bundle` builds the app without installers.
 - In `src-tauri/`: `cargo fmt --check`, `cargo clippy --all-targets -- -D warnings`
   and `cargo test` check the Rust code.
@@ -78,9 +79,12 @@ notes about what was changed.
 - `src/engine/providers/` holds one file per AI provider. A provider only exposes
   `check(text)` and returns the raw result; validation and diff always happen in
   `checkText` in `src/engine/index.js`.
-- `src/index.html` is the popup page. Vite bundles `src/` into `dist/`, which the app
-  loads.
+- `src/index.html` is the popup page and `src/settings.html` the settings page. Vite
+  bundles `src/` into `dist/`, which the app loads. `src/theme.css` holds the colours
+  both pages share.
 - `src/popup/` is the popup: `view.js` holds the logic and is unit tested,
   `naosu-popup.js` draws it, and `main.js` connects it to Tauri and the engine.
+- `src/settings/` is the settings window, with the same split: `view.js` holds the
+  logic and is unit tested, and `main.js` connects the page to Tauri.
 - `src-tauri/` is the Rust core and the Tauri config.
 - `scripts/` holds scripts that are run by hand.

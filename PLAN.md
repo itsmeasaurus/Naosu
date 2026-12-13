@@ -21,7 +21,7 @@ living document: when a decision changes, this file changes in the same pull req
 
 - Global hotkey that checks the currently selected text.
 - Popup showing the corrected text, with each change highlighted and explained.
-- Accept (replace the text in the original app), Copy, and Dismiss.
+- Accept (replace the text in the original app) and Dismiss.
 - Settings: API key, model, hotkey, launch at startup.
 - Tray icon with a menu.
 
@@ -131,7 +131,8 @@ that both the human and the agent know when to stop.
 | M2 | Hotkey and capture | Global hotkey, simulated copy, clipboard save and restore | Pressing the hotkey in Notepad and TextEdit logs the selected text, and the old clipboard content is still there afterwards |
 | M3 | Popup | Popup window with loading, result, and error states; highlighted changes with reasons | Hotkey → popup shows a real correction for the selected text |
 | M4 | Apply | Return focus to the original app, paste the correction, restore the clipboard | Accept replaces the selection correctly in TextEdit on macOS and Notepad on Windows; other apps are checked through daily use |
-| M5 | Settings and tray | Settings window, API key in the keychain, hotkey and model options, tray menu, launch at startup, first-run guide (including the macOS Accessibility permission) | A fresh install can be set up and used without touching any file by hand |
+| M5a | Settings and tray | Tray menu, settings window, API key in the keychain, model option | The key and model can be saved in Settings, and the popup uses them after a restart |
+| M5b | Setup | Hotkey option, launch at startup, setup guide (including the macOS Accessibility permission) | A fresh install can be set up and used without touching any file by hand |
 | M6 | Packaging | App icon, installers (`.msi` / `.dmg`) built by CI on a version tag | Both installers download from a GitHub release and install cleanly |
 
 M1 comes before the OS work on purpose. It has no dependency on Windows or macOS, so
@@ -211,6 +212,23 @@ None at the moment.
 - **Apps for the M4 check:** only TextEdit on macOS and Notepad on Windows, instead of five
   apps on each system. Naosu is for the owner's own use for now, so problems in other
   apps are found through daily use and fixed as they come up.
+- **M5 in two parts:** M5 was about twice the size of M4, so it is split into M5a and
+  M5b, each with its own pull request, to keep each one small enough to test step by
+  step. The original "done when" check is now M5b's.
+- **No Copy button:** the popup has Accept and Dismiss only. Accept covers almost all
+  use, and fewer buttons keep the popup simple.
+- **Menu bar only on macOS:** Naosu has no Dock icon and is reached through its menu bar
+  icon, which shows Settings and Quit. On Windows the same menu is in the system tray.
+  The icon is the app icon until M6 makes a proper one.
+- **Where settings live:** the API key is in the system keychain under the service
+  `io.github.itsmeasaurus.naosu`. The model is in `settings.json` in the app's data
+  folder, read and written by the Rust core, so the page needs no extra package.
+- **API key in development builds:** `npm run tauri dev` uses `ANTHROPIC_API_KEY` when
+  it is set, and the keychain otherwise. The app is not signed, so after each rebuild
+  macOS treats it as a new app and would ask again for permission to read the keychain.
+- **Hotkey option (M5b):** a short list of combinations to choose from, each checked not
+  to clash with macOS or Windows, instead of recording any combination. Recording is
+  more work and lets the user pick one that clashes, as Cmd+Shift+Space did with Siri.
 - **App identifier:** `io.github.itsmeasaurus.naosu`, based on the GitHub repository,
   because there is no domain for the project.
 
