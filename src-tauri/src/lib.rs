@@ -2,9 +2,11 @@ mod apply;
 mod capture;
 mod clipboard;
 mod focus;
+mod hotkey;
 mod keys;
 mod placement;
 mod settings;
+mod setup;
 mod tray;
 
 use std::sync::Mutex;
@@ -24,7 +26,6 @@ use crate::clipboard::SystemClipboard;
 use crate::focus::FrontApp;
 use crate::placement::{Area, Point, Size};
 
-const HOTKEY: &str = "Control+Shift+Space";
 const POPUP: &str = "popup";
 const CURSOR_GAP: f64 = 12.0;
 const POPUP_MAX_HEIGHT: f64 = 400.0;
@@ -57,14 +58,16 @@ pub fn run() {
         .manage(OriginalApp::default())
         .plugin(tauri_plugin_clipboard_manager::init())
         .plugin(tauri_plugin_store::Builder::default().build())
+        .plugin(tauri_plugin_opener::init())
+        .plugin(tauri_plugin_autostart::Builder::new().build())
         .plugin(
+            // The hotkey is claimed after start-up, not here: a hotkey that another program
+            // already holds would make the plugin stop the whole app from starting.
             tauri_plugin_global_shortcut::Builder::new()
-                .with_shortcuts([HOTKEY])
-                .expect("the hotkey is a valid shortcut")
                 .with_handler(|app, _shortcut, event| {
-                    // Acting on release, not press: if Space were still held down after we
-                    // release the modifiers in software, its key repeat would type a space
-                    // over the selection.
+                    // Acting on release, not press: if the hotkey's last key were still held
+                    // down after we release the modifiers in software, its key repeat would
+                    // type over the selection.
                     if event.state == ShortcutState::Released {
                         on_hotkey(app.clone());
                     }
@@ -76,15 +79,26 @@ pub fn run() {
             #[cfg(target_os = "macos")]
             app.set_activation_policy(tauri::ActivationPolicy::Accessory);
             tray::create(app.handle())?;
+            let app = app.handle().clone();
+            thread::spawn(move || setup::start(&app));
             Ok(())
         })
         .invoke_handler(tauri::generate_handler![
             settings::api_key,
             settings::has_saved_api_key,
+            settings::open_key_page,
             settings::save_api_key,
             settings::remove_api_key,
             settings::model,
             settings::save_model,
+            hotkey::hotkey_choices,
+            hotkey::hotkey,
+            hotkey::hotkey_works,
+            hotkey::set_hotkey,
+            setup::can_send_keys,
+            setup::open_accessibility_settings,
+            setup::launch_at_startup,
+            setup::set_launch_at_startup,
             fit_popup,
             accept_correction,
             close_popup
