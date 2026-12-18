@@ -247,10 +247,12 @@ None at the moment.
   each time the user comes back to it.
 - **Launch at startup:** off until the user turns it on in Settings, because starting
   with the computer should be the user's choice.
-- **Icon:** a blue rounded square with lines of text and a green check mark, drawn as
-  `src-tauri/icons/app-icon.svg`; `npx tauri icon` makes every size from it. The macOS
-  menu bar uses a one-colour check mark, `tray-icon.svg`, as a template image, so macOS
-  colours it to suit the menu bar. The Windows tray uses the app icon.
+- **Icon:** a red hanko seal with the kanji 直 ("nao", from 直す, "to fix") on cream
+  paper, for a Japanese touch that matches the name. It is drawn from simple strokes as
+  `src-tauri/icons/app-icon.svg`, so no font is needed, and `npx tauri icon` makes every
+  size from it. The macOS menu bar uses a one-colour 直, `tray-icon.svg`, as a template
+  image, so macOS colours it to suit the menu bar. The Windows tray uses the app icon. A
+  blue icon with a check mark was tried first; in Japan a check mark can mean "wrong".
 - **Installers:** Apple silicon only on macOS, because Intel Macs are not needed for now.
   On Windows a setup `.exe` (NSIS) instead of `.msi`, because it installs for the current
   user without administrator rights.
