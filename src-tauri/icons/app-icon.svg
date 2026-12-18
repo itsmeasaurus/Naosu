@@ -1,16 +1,16 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
-  <defs>
-    <linearGradient id="body" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#3b82f6"/>
-      <stop offset="1" stop-color="#1e40af"/>
-    </linearGradient>
-  </defs>
-  <rect x="100" y="100" width="824" height="824" rx="185" fill="url(#body)"/>
-  <g fill="#ffffff">
-    <rect x="240" y="300" width="544" height="60" rx="30"/>
-    <rect x="240" y="430" width="544" height="60" rx="30"/>
-    <rect x="240" y="560" width="290" height="60" rx="30"/>
-  </g>
-  <circle cx="700" cy="690" r="150" fill="#22c55e"/>
-  <path d="M628 690 L680 742 L776 640" fill="none" stroke="#ffffff" stroke-width="48" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="100" y="100" width="824" height="824" rx="185" fill="#f4ecd8"/>
+<rect x="232" y="232" width="560" height="560" rx="70" fill="#c8372d"/>
+<g transform="translate(512,512) scale(0.78) translate(-512,-512)" stroke="#f4ecd8" stroke-width="46" stroke-linecap="round" fill="none">
+<line x1="330" y1="282" x2="694" y2="282"/>
+<line x1="512" y1="222" x2="512" y2="400"/>
+<line x1="440" y1="400" x2="440" y2="690"/>
+<line x1="640" y1="400" x2="640" y2="690"/>
+<line x1="440" y1="400" x2="640" y2="400"/>
+<line x1="440" y1="500" x2="640" y2="500"/>
+<line x1="440" y1="595" x2="640" y2="595"/>
+<line x1="440" y1="690" x2="640" y2="690"/>
+<line x1="340" y1="380" x2="340" y2="790"/>
+<line x1="340" y1="790" x2="700" y2="790"/>
+</g>
 </svg>
