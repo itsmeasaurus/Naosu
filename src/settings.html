@@ -8,6 +8,10 @@
   </head>
   <body>
     <main>
+      <section id="setup" hidden>
+        <h1>Set up Naosu</h1>
+        <ol id="setup-steps"></ol>
+      </section>
       <form id="key-form">
         <label for="api-key">Anthropic API key</label>
         <p class="note" id="key-status"></p>
@@ -18,6 +22,12 @@
         <button type="button" class="link" id="remove-key" hidden>Remove the saved key</button>
         <p class="message" id="key-message" role="status"></p>
       </form>
+      <form id="hotkey-form">
+        <label for="hotkey">Hotkey</label>
+        <p class="note">Press it after selecting text in any app.</p>
+        <select id="hotkey"></select>
+        <p class="message" id="hotkey-message" role="status"></p>
+      </form>
       <form id="model-form">
         <label for="model">Model</label>
         <p class="note" id="model-note"></p>
@@ -26,6 +36,13 @@
           <button type="submit">Save</button>
         </div>
         <p class="message" id="model-message" role="status"></p>
+      </form>
+      <form id="launch-form">
+        <label class="check">
+          <input id="launch" type="checkbox" />
+          Start Naosu when you log in
+        </label>
+        <p class="message" id="launch-message" role="status"></p>
       </form>
     </main>
   </body>

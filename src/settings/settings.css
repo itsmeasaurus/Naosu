@@ -17,7 +17,7 @@ main {
 }
 
 form {
-  margin-bottom: 22px;
+  margin-bottom: 18px;
 }
 
 label {
@@ -86,4 +86,61 @@ button[type="submit"]:active {
 
 .message[data-kind="error"] {
   color: var(--error);
+}
+
+#setup {
+  margin-bottom: 22px;
+  padding: 12px 14px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+
+h1 {
+  margin: 0 0 8px;
+  font-size: 15px;
+}
+
+ol {
+  margin: 0;
+  padding-left: 20px;
+}
+
+li {
+  margin-bottom: 8px;
+}
+
+li:last-child {
+  margin-bottom: 0;
+}
+
+.step-title {
+  font-weight: 600;
+}
+
+li.done .step-title {
+  color: var(--added-text);
+}
+
+li .note {
+  margin-bottom: 0;
+}
+
+select {
+  padding: 4px 6px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+}
+
+.check {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: normal;
+}
+
+.check input {
+  flex: none;
 }

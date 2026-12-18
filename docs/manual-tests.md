@@ -79,3 +79,21 @@ not signed.
 | 7 | Set the model to `claude-nope`, click Save, then repeat test 5. | The popup shows an error from the AI provider. |
 | 8 | Set the model back to `claude-haiku-5-5`, click Save, restart the app, and open Settings. | The model field shows `claude-haiku-5-5`, and test 5 works again. |
 | 9 | Click "Remove the saved key", then repeat test 3. | The status says no key is saved, and the popup says no API key is saved. |
+
+## M5b: setup
+
+On macOS, while Naosu runs from `npm run tauri dev`, the Accessibility permission belongs
+to the terminal app, not to Naosu, so the guide's Accessibility step is about the
+terminal.
+
+| # | Steps | Expected |
+|---|---|---|
+| 1 | In Settings, remove the saved key. Quit Naosu, then start it again. | The settings window opens by itself, with "Set up Naosu" at the top and the key step not done. |
+| 2 | Click "Open the Claude Console". | The browser opens the page for creating API keys. |
+| 3 | Paste your key in the key field and click Save. | The key step shows "(done)". When every step is done, "Set up Naosu" disappears. |
+| 4 | Quit Naosu and start it again. | The settings window does not open by itself. |
+| 5 | In Settings, choose Ctrl+Shift+. as the hotkey. | "Hotkey saved." shows. Ctrl+Shift+. opens the popup for selected text, and Ctrl+Shift+Space no longer does. |
+| 6 | Quit Naosu, start it again and open Settings. | The hotkey is still Ctrl+Shift+., and it works. Choose Ctrl+Shift+Space again afterwards. |
+| 7 | macOS only: turn the terminal app off under Accessibility in System Settings, then restart Naosu. | The settings window opens with the Accessibility step not done. "Open Accessibility settings" opens the right page. After turning the terminal on again and coming back to the settings window, the step shows "(done)". |
+| 8 | Windows only: with Ctrl+Shift+Space held by another program, start Naosu. | Naosu starts. The settings window opens and says that another program already uses Ctrl+Shift+Space. Choosing another hotkey makes it work. |
+| 9 | Tick "Start Naosu when you log in". Log out and back in. | Naosu starts by itself. Untick it afterwards, because a development build points at the build folder. |

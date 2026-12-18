@@ -29,3 +29,56 @@ export function describeKeyStatus(hasKey) {
 export function describeModelNote(defaultModel) {
   return `The model that checks your text. The default is ${defaultModel}.`;
 }
+
+const KEY_NAMES = {
+  Control: { mac: "Control", other: "Ctrl" },
+  Alt: { mac: "Option", other: "Alt" },
+  Period: { mac: ".", other: "." },
+  Slash: { mac: "/", other: "/" },
+  Semicolon: { mac: ";", other: ";" },
+};
+
+export function describeHotkey(hotkey, isMac) {
+  return hotkey
+    .split("+")
+    .map((key) => KEY_NAMES[key]?.[isMac ? "mac" : "other"] ?? key)
+    .join("+");
+}
+
+export function describeHotkeyError(hotkeyLabel) {
+  return `Naosu could not use the hotkey ${hotkeyLabel}, because another program may already use it. Choose another one.`;
+}
+
+export function describeSetup({ hasKey, canSendKeys, hotkeyWorks, hotkeyLabel, isMac }) {
+  const steps = [
+    {
+      title: "Add your Anthropic API key",
+      done: hasKey,
+      text: hasKey
+        ? "Your key is saved."
+        : "Create a key in the Claude Console, then paste it in the key field below.",
+      action: hasKey ? null : { id: "open-key-page", label: "Open the Claude Console" },
+    },
+  ];
+  if (isMac) {
+    steps.push({
+      title: "Allow Naosu to copy and paste for you",
+      done: canSendKeys,
+      text: canSendKeys
+        ? "Naosu is allowed."
+        : "In System Settings, open Privacy and Security, then Accessibility, and turn on Naosu. Naosu only uses this to press Cmd+C and Cmd+V in the app you are using.",
+      action: canSendKeys
+        ? null
+        : { id: "open-accessibility", label: "Open Accessibility settings" },
+    });
+  }
+  steps.push({
+    title: "Choose a hotkey that works",
+    done: hotkeyWorks,
+    text: hotkeyWorks
+      ? `Select text in any app, then press ${hotkeyLabel} to check it.`
+      : `Another program already uses ${hotkeyLabel}, so choose another hotkey below.`,
+    action: null,
+  });
+  return { complete: steps.every((step) => step.done), steps };
+}

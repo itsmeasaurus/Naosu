@@ -16,8 +16,10 @@ tauri-build = { version = "2.8.0", features = [] }
 enigo = "0.6.1"
 keyring = "4.2.0"
 tauri = { version = "2.13.0", features = ["tray-icon"] }
+tauri-plugin-autostart = "2"
 tauri-plugin-clipboard-manager = "2"
 tauri-plugin-global-shortcut = "2"
+tauri-plugin-opener = "2"
 tauri-plugin-store = "2.5.1"
 
 [target.'cfg(target_os = "macos")'.dependencies]
