@@ -97,3 +97,17 @@ terminal.
 | 7 | macOS only: turn the terminal app off under Accessibility in System Settings, then restart Naosu. | The settings window opens with the Accessibility step not done. "Open Accessibility settings" opens the right page. After turning the terminal on again and coming back to the settings window, the step shows "(done)". |
 | 8 | Windows only: with Ctrl+Shift+Space held by another program, start Naosu. | Naosu starts. The settings window opens and says that another program already uses Ctrl+Shift+Space. Choosing another hotkey makes it work. |
 | 9 | Tick "Start Naosu when you log in". Log out and back in. | Naosu starts by itself. Untick it afterwards, because a development build points at the build folder. |
+
+## M6: packaging
+
+These tests use the published installers, not `npm run tauri dev`.
+
+| # | Steps | Expected |
+|---|---|---|
+| 1 | Push the version tag, for example `v0.1.0`. | The Release workflow passes. The release is public and has a `.dmg` and a setup `.exe`. |
+| 2 | macOS: download the `.dmg` and follow the README's install steps. | Naosu opens after Open Anyway. The check mark icon shows in the menu bar, in a colour that suits the menu bar in light and dark mode. |
+| 3 | macOS: follow the setup guide, allowing Naosu itself under Accessibility. | Every step shows "(done)". The hotkey and Accept work in TextEdit. |
+| 4 | Windows: download the setup `.exe` and follow the README's install steps. | It installs without asking for administrator rights. Naosu shows in the system tray with the new icon. |
+| 5 | Windows: follow the setup guide. | Every step shows "(done)". The hotkey and Accept work in Notepad. |
+| 6 | On each system, tick "Start Naosu when you log in", log out and back in. | Naosu starts by itself. |
+| 7 | On each system, follow the README's uninstall steps. | Naosu is gone and does not start at the next log in. |
