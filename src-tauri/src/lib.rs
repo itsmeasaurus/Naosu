@@ -4,6 +4,8 @@ mod clipboard;
 mod focus;
 mod keys;
 mod placement;
+mod settings;
+mod tray;
 
 use std::sync::Mutex;
 use std::sync::atomic::{AtomicBool, Ordering};
@@ -54,6 +56,7 @@ pub fn run() {
         .manage(PopupAnchor::default())
         .manage(OriginalApp::default())
         .plugin(tauri_plugin_clipboard_manager::init())
+        .plugin(tauri_plugin_store::Builder::default().build())
         .plugin(
             tauri_plugin_global_shortcut::Builder::new()
                 .with_shortcuts([HOTKEY])
@@ -68,24 +71,26 @@ pub fn run() {
                 })
                 .build(),
         )
+        .setup(|app| {
+            // Naosu lives in the menu bar only, with no Dock icon.
+            #[cfg(target_os = "macos")]
+            app.set_activation_policy(tauri::ActivationPolicy::Accessory);
+            tray::create(app.handle())?;
+            Ok(())
+        })
         .invoke_handler(tauri::generate_handler![
-            dev_api_key,
+            settings::api_key,
+            settings::has_saved_api_key,
+            settings::save_api_key,
+            settings::remove_api_key,
+            settings::model,
+            settings::save_model,
             fit_popup,
             accept_correction,
             close_popup
         ])
         .run(tauri::generate_context!())
         .expect("error while running Naosu");
-}
-
-// Until the keychain arrives in M5, development builds take the key from the environment.
-#[tauri::command]
-fn dev_api_key() -> Option<String> {
-    if cfg!(debug_assertions) {
-        std::env::var("ANTHROPIC_API_KEY").ok()
-    } else {
-        None
-    }
 }
 
 #[tauri::command]

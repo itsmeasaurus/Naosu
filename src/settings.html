@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Naosu Settings</title>
+    <link rel="stylesheet" href="./settings/settings.css" />
+    <script type="module" src="./settings/main.js"></script>
+  </head>
+  <body>
+    <main>
+      <form id="key-form">
+        <label for="api-key">Anthropic API key</label>
+        <p class="note" id="key-status"></p>
+        <div class="row">
+          <input id="api-key" type="password" autocomplete="off" spellcheck="false" />
+          <button type="submit">Save</button>
+        </div>
+        <button type="button" class="link" id="remove-key" hidden>Remove the saved key</button>
+        <p class="message" id="key-message" role="status"></p>
+      </form>
+      <form id="model-form">
+        <label for="model">Model</label>
+        <p class="note" id="model-note"></p>
+        <div class="row">
+          <input id="model" autocomplete="off" spellcheck="false" />
+          <button type="submit">Save</button>
+        </div>
+        <p class="message" id="model-message" role="status"></p>
+      </form>
+    </main>
+  </body>
+</html>

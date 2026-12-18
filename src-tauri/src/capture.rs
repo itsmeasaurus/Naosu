@@ -123,7 +123,9 @@ mod tests {
         }
     }
 
-    const SHORT: Duration = Duration::from_millis(200);
+    // Tests that expect the copy to land return as soon as it does, so a long timeout costs
+    // nothing, and keeps a slow, busy test machine from running out of time.
+    const PLENTY_OF_TIME: Duration = Duration::from_secs(5);
 
     #[test]
     fn returns_the_copied_text_and_restores_the_old_clipboard() {
@@ -134,7 +136,7 @@ mod tests {
                 clipboard.copy_later("I has a apple.", 0);
                 Ok(())
             },
-            SHORT,
+            PLENTY_OF_TIME,
         );
         assert_eq!(result, Ok("I has a apple.".to_string()));
         assert_eq!(clipboard.content(), Some("old".to_string()));
@@ -149,7 +151,7 @@ mod tests {
                 clipboard.copy_later("slow app", 3);
                 Ok(())
             },
-            SHORT,
+            PLENTY_OF_TIME,
         );
         assert_eq!(result, Ok("slow app".to_string()));
     }
@@ -163,7 +165,7 @@ mod tests {
                 clipboard.copy_later("same", 0);
                 Ok(())
             },
-            SHORT,
+            PLENTY_OF_TIME,
         );
         assert_eq!(result, Ok("same".to_string()));
     }
@@ -195,7 +197,11 @@ mod tests {
     #[test]
     fn reports_a_failed_key_press_and_still_restores() {
         let clipboard = FakeClipboard::holding(Some("old"));
-        let result = capture_selection(&clipboard, || Err("no permission".to_string()), SHORT);
+        let result = capture_selection(
+            &clipboard,
+            || Err("no permission".to_string()),
+            PLENTY_OF_TIME,
+        );
         assert_eq!(
             result,
             Err(CaptureError::CopyFailed("no permission".to_string()))
@@ -212,7 +218,7 @@ mod tests {
                 clipboard.copy_later("text", 0);
                 Ok(())
             },
-            SHORT,
+            PLENTY_OF_TIME,
         );
         assert_eq!(result, Ok("text".to_string()));
         assert_eq!(clipboard.content(), None);

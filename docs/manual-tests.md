@@ -60,3 +60,22 @@ Run tests 1 to 6 in TextEdit on macOS and Notepad on Windows.
 
 Other apps are checked through daily use. When the paste goes wrong in one, write down
 the app and what happened.
+
+## M5a: settings and tray
+
+Start the app with plain `npm run tauri dev`, without `ANTHROPIC_API_KEY`, so that the
+key comes from the keychain. On macOS, if a window asks whether Naosu may use the
+keychain, choose Always Allow. It can ask again after each rebuild, because the app is
+not signed.
+
+| # | Steps | Expected |
+|---|---|---|
+| 1 | Start the app. | No Dock icon on macOS. A Naosu icon appears in the menu bar on macOS, or in the system tray on Windows. |
+| 2 | Click the icon (right-click on Windows) and choose Settings. | The settings window opens in front of other windows. Choosing Settings again while it is open brings the same window to the front. |
+| 3 | With no key saved, select text and press the hotkey. | The popup says "No API key is saved. Open Settings from the Naosu icon in the menu bar or system tray." |
+| 4 | Paste your key into the key field with Cmd+V or Ctrl+V, and click Save. | "Key saved." shows, the field is emptied, and the status says a key is saved. |
+| 5 | Select `I has a apple.` and press the hotkey. | A real correction shows. |
+| 6 | Quit Naosu from its icon, start it again, and repeat test 5. | A real correction shows, so the key was kept. |
+| 7 | Set the model to `claude-nope`, click Save, then repeat test 5. | The popup shows an error from the AI provider. |
+| 8 | Set the model back to `claude-haiku-5-5`, click Save, restart the app, and open Settings. | The model field shows `claude-haiku-5-5`, and test 5 works again. |
+| 9 | Click "Remove the saved key", then repeat test 3. | The status says no key is saved, and the popup says no API key is saved. |
