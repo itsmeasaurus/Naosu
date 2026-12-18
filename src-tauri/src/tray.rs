@@ -11,7 +11,7 @@ pub fn create<R: Runtime>(app: &AppHandle<R>) -> tauri::Result<()> {
     let settings_item = MenuItem::with_id(app, SETTINGS, "Settings…", true, None::<&str>)?;
     let quit_item = MenuItem::with_id(app, QUIT, "Quit Naosu", true, None::<&str>)?;
     let menu = Menu::with_items(app, &[&settings_item, &quit_item])?;
-    let mut tray = TrayIconBuilder::new()
+    let tray = TrayIconBuilder::new()
         .tooltip("Naosu")
         .menu(&menu)
         .on_menu_event(|app, event| match event.id().as_ref() {
@@ -19,9 +19,21 @@ pub fn create<R: Runtime>(app: &AppHandle<R>) -> tauri::Result<()> {
             QUIT => app.exit(0),
             _ => {}
         });
-    if let Some(icon) = app.default_window_icon() {
-        tray = tray.icon(icon.clone());
-    }
-    tray.build(app)?;
+    with_icon(app, tray).build(app)?;
     Ok(())
+}
+
+// The macOS menu bar draws a one-colour template icon in the colour that suits the menu bar,
+// as other menu bar apps do.
+#[cfg(target_os = "macos")]
+fn with_icon<R: Runtime>(_app: &AppHandle<R>, tray: TrayIconBuilder<R>) -> TrayIconBuilder<R> {
+    tray.icon_templated(tauri::include_image!("icons/tray-icon.png"))
+}
+
+#[cfg(not(target_os = "macos"))]
+fn with_icon<R: Runtime>(app: &AppHandle<R>, tray: TrayIconBuilder<R>) -> TrayIconBuilder<R> {
+    match app.default_window_icon() {
+        Some(icon) => tray.icon(icon.clone()),
+        None => tray,
+    }
 }

@@ -94,6 +94,7 @@ Everything else is JavaScript, so most of the code is easy to read and easy to t
 | JS tests | Vitest | Fast, no configuration |
 | Rust tests | `cargo test` | Built in |
 | CI | GitHub Actions | Free Windows and macOS build machines |
+| Installers | `tauri-apps/tauri-action` | Official action that builds the installers and attaches them to a release |
 
 ### The checking engine
 
@@ -135,7 +136,7 @@ that both the human and the agent know when to stop.
 | M4 | Apply | Return focus to the original app, paste the correction, restore the clipboard | Accept replaces the selection correctly in TextEdit on macOS and Notepad on Windows; other apps are checked through daily use |
 | M5a | Settings and tray | Tray menu, settings window, API key in the keychain, model option | The key and model can be saved in Settings, and the popup uses them after a restart |
 | M5b | Setup | Hotkey option, launch at startup, setup guide (including the macOS Accessibility permission) | A fresh install can be set up and used without touching any file by hand |
-| M6 | Packaging | App icon, installers (`.msi` / `.dmg`) built by CI on a version tag | Both installers download from a GitHub release and install cleanly |
+| M6 | Packaging | App icon, installers (setup `.exe` / `.dmg`) built by CI on a version tag, README with install steps | Both installers download from a GitHub release and install cleanly |
 
 M1 comes before the OS work on purpose. It has no dependency on Windows or macOS, so
 it can be built and fully tested anywhere, and it proves the AI part early.
@@ -246,6 +247,23 @@ None at the moment.
   each time the user comes back to it.
 - **Launch at startup:** off until the user turns it on in Settings, because starting
   with the computer should be the user's choice.
+- **Icon:** a red hanko seal with the kanji 直 ("nao", from 直す, "to fix") on cream
+  paper, for a Japanese touch that matches the name. It is drawn from simple strokes as
+  `src-tauri/icons/app-icon.svg`, so no font is needed, and `npx tauri icon` makes every
+  size from it. The macOS menu bar uses a one-colour 直, `tray-icon.svg`, as a template
+  image, so macOS colours it to suit the menu bar. The Windows tray uses the app icon. A
+  blue icon with a check mark was tried first; in Japan a check mark can mean "wrong".
+- **Installers:** Apple silicon only on macOS, because Intel Macs are not needed for now.
+  On Windows a setup `.exe` (NSIS) instead of `.msi`, because it installs for the current
+  user without administrator rights.
+- **Releases:** pushing a tag such as `v0.1.0` builds both installers and publishes the
+  release. The release is created as a draft and only made public once both installers
+  are attached. The tag must match the version in `package.json` and `Cargo.toml`;
+  `tauri.conf.json` reads its version from `package.json`.
+- **Ad-hoc signing on macOS:** the app is signed with `-`, which costs nothing and needs
+  no account. Without any signature, macOS calls a downloaded app damaged and offers no
+  way to open it; with it, the user can choose Open Anyway. Real signing is still a later
+  decision.
 - **App identifier:** `io.github.itsmeasaurus.naosu`, based on the GitHub repository,
   because there is no domain for the project.
 
