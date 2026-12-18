@@ -83,6 +83,8 @@ Everything else is JavaScript, so most of the code is easy to read and easy to t
 | Key presses | `enigo` crate | Simulates copy and paste on both systems |
 | API key storage | `keyring` crate | Uses Windows Credential Manager and macOS Keychain |
 | Settings | `tauri-plugin-store` | Simple JSON settings file (never holds the API key) |
+| Launch at startup | `tauri-plugin-autostart` | Official plugin; a Launch Agent on macOS, a registry entry on Windows |
+| Opening pages | `tauri-plugin-opener` | Official plugin; opens the Claude Console and the macOS Accessibility settings |
 | Diff | `diff` npm package (jsdiff) | Word-level diff for the highlights |
 | AI client | `@anthropic-ai/sdk` | Official Claude client; gives retries, timeouts and typed errors |
 | Response validation | Hand-written, no library | The response shape is small, so a schema library is not worth the dependency |
@@ -226,9 +228,24 @@ None at the moment.
 - **API key in development builds:** `npm run tauri dev` uses `ANTHROPIC_API_KEY` when
   it is set, and the keychain otherwise. The app is not signed, so after each rebuild
   macOS treats it as a new app and would ask again for permission to read the keychain.
-- **Hotkey option (M5b):** a short list of combinations to choose from, each checked not
-  to clash with macOS or Windows, instead of recording any combination. Recording is
-  more work and lets the user pick one that clashes, as Cmd+Shift+Space did with Siri.
+- **Hotkey option:** a short list to choose from instead of recording any combination.
+  Recording is more work and lets the user pick one that clashes, as Cmd+Shift+Space did
+  with Siri; macOS gives no error for such a clash. The choices are Ctrl+Shift with Space
+  (the default), Period, Slash or Semicolon. None is used by macOS or Windows themselves.
+  Some apps lose a shortcut while Naosu holds it: Period makes text bigger in Word and
+  focuses the breadcrumbs in VS Code on Windows, and Semicolon inserts the time in Excel.
+  Alt is left out, because Windows apps open their menu bar when Naosu releases a held
+  Alt in software before the copy.
+- **A taken hotkey:** Naosu claims the hotkey after it has started, not during start-up,
+  because the plugin stops the whole app when another program already holds the hotkey.
+  Naosu then keeps running and the setup guide asks for another hotkey. On Windows,
+  choosing one that is taken shows an error and keeps the old one.
+- **Setup guide:** shown at the top of the settings window while a step is missing: an
+  API key, the Accessibility permission (macOS only) and a working hotkey. The settings
+  window opens by itself at start-up when a step is missing, and checks the steps again
+  each time the user comes back to it.
+- **Launch at startup:** off until the user turns it on in Settings, because starting
+  with the computer should be the user's choice.
 - **App identifier:** `io.github.itsmeasaurus.naosu`, based on the GitHub repository,
   because there is no domain for the project.
 
