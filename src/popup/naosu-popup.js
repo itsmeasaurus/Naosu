@@ -55,7 +55,7 @@ function segmentNode({ type, text }) {
   if (type === "equal") {
     return document.createTextNode(text);
   }
-  const node = document.createElement(type === "added" ? "ins" : "del");
+  const node = document.createElement("ins");
   node.textContent = text;
   return node;
 }

@@ -8,7 +8,7 @@ const SETTING: &str = "hotkey";
 // Every choice is Ctrl+Shift and one key. Alt is left out because Windows apps open their
 // menu bar when the held Alt is released in software before the copy. macOS gives no
 // error when a hotkey clashes with one of its own, so only checked combinations are offered.
-pub const CHOICES: [&str; 4] = [
+const CHOICES: [&str; 4] = [
     "Control+Shift+Space",
     "Control+Shift+Period",
     "Control+Shift+Slash",

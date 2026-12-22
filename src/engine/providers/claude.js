@@ -65,7 +65,7 @@ function readResult(response) {
   }
 }
 
-export function createClaudeProvider({ apiKey, model = DEFAULT_MODEL, client } = {}) {
+export function createClaudeProvider({ apiKey, model = DEFAULT_MODEL, client }) {
   if (!client && !apiKey) {
     throw new CheckError("INVALID_KEY", "No API key was given");
   }

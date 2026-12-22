@@ -1,4 +1,4 @@
-export function createFakeProvider({ result, error } = {}) {
+export function createFakeProvider({ result, error }) {
   const calls = [];
   return {
     calls,

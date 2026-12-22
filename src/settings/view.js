@@ -30,18 +30,13 @@ export function describeModelNote(defaultModel) {
   return `The model that checks your text. The default is ${defaultModel}.`;
 }
 
-const KEY_NAMES = {
-  Control: { mac: "Control", other: "Ctrl" },
-  Alt: { mac: "Option", other: "Alt" },
-  Period: { mac: ".", other: "." },
-  Slash: { mac: "/", other: "/" },
-  Semicolon: { mac: ";", other: ";" },
-};
+const KEY_NAMES = { Period: ".", Slash: "/", Semicolon: ";" };
 
 export function describeHotkey(hotkey, isMac) {
+  const names = { ...KEY_NAMES, Control: isMac ? "Control" : "Ctrl" };
   return hotkey
     .split("+")
-    .map((key) => KEY_NAMES[key]?.[isMac ? "mac" : "other"] ?? key)
+    .map((key) => names[key] ?? key)
     .join("+");
 }
 
