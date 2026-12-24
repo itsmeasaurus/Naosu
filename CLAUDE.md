@@ -78,7 +78,8 @@ notes about what was changed.
   Tests sit next to the file they test as `*.test.js`.
 - `src/engine/providers/` holds one file per AI provider. A provider only exposes
   `check(text)` and returns the raw result; validation and diff always happen in
-  `checkText` in `src/engine/index.js`.
+  `checkText` in `src/engine/index.js`. The rest of the app reaches the provider only
+  through `selectedProvider` in `src/engine/providers/index.js`.
 - `src/index.html` is the popup page and `src/settings.html` the settings page. Vite
   bundles `src/` into `dist/`, which the app loads. `src/theme.css` holds the colours
   both pages share.

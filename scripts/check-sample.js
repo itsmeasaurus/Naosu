@@ -1,5 +1,5 @@
 import { checkText } from "../src/engine/index.js";
-import { createClaudeProvider } from "../src/engine/providers/claude.js";
+import { selectedProvider } from "../src/engine/providers/index.js";
 
 const apiKey = process.env.ANTHROPIC_API_KEY;
 if (!apiKey) {
@@ -10,7 +10,7 @@ if (!apiKey) {
 const text = process.argv[2] ?? "I has a apple.";
 
 try {
-  const result = await checkText(text, createClaudeProvider({ apiKey }));
+  const result = await checkText(text, selectedProvider.create({ apiKey }));
   console.log(JSON.stringify(result, null, 2));
 } catch (error) {
   console.error(`${error.code ?? "ERROR"}: ${error.message}`);

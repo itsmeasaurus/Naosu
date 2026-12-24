@@ -44,15 +44,15 @@ export function describeHotkeyError(hotkeyLabel) {
   return `Naosu could not use the hotkey ${hotkeyLabel}, because another program may already use it. Choose another one.`;
 }
 
-export function describeSetup({ hasKey, canSendKeys, hotkeyWorks, hotkeyLabel, isMac }) {
+export function describeSetup({ hasKey, canSendKeys, hotkeyWorks, hotkeyLabel, isMac, provider }) {
   const steps = [
     {
-      title: "Add your Anthropic API key",
+      title: `Add your ${provider.keyLabel}`,
       done: hasKey,
       text: hasKey
         ? "Your key is saved."
-        : "Create a key in the Claude Console, then paste it in the key field below.",
-      action: hasKey ? null : { id: "open-key-page", label: "Open the Claude Console" },
+        : `Create a key in the ${provider.keyPageLabel}, then paste it in the key field below.`,
+      action: hasKey ? null : { id: "open-key-page", label: `Open the ${provider.keyPageLabel}` },
     },
   ];
   if (isMac) {

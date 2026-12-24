@@ -1,5 +1,5 @@
 import { invoke } from "@tauri-apps/api/core";
-import { DEFAULT_MODEL } from "../engine/providers/claude.js";
+import { selectedProvider } from "../engine/providers/index.js";
 import {
   checkApiKey,
   checkModel,
@@ -64,6 +64,7 @@ async function refresh() {
       hotkeyWorks,
       hotkeyLabel: describeHotkey(hotkey, isMac),
       isMac,
+      provider: selectedProvider,
     }),
   );
 }
@@ -171,7 +172,10 @@ window.addEventListener("focus", refresh);
 for (const hotkey of await invoke("hotkey_choices")) {
   hotkeySelect.append(new Option(describeHotkey(hotkey, isMac), hotkey));
 }
-document.querySelector("#model-note").textContent = describeModelNote(DEFAULT_MODEL);
-modelInput.value = (await invoke("model")) ?? DEFAULT_MODEL;
+document.querySelector("#key-label").textContent = selectedProvider.keyLabel;
+document.querySelector("#model-note").textContent = describeModelNote(
+  selectedProvider.defaultModel,
+);
+modelInput.value = (await invoke("model")) ?? selectedProvider.defaultModel;
 launchCheckbox.checked = await invoke("launch_at_startup").catch(() => false);
 await refresh();

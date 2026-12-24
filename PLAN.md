@@ -166,6 +166,13 @@ None at the moment.
 
 - **First AI provider:** Claude, default model `claude-haiku-5-5`, with the model name
   editable in settings. Each provider is one file under `src/engine/providers/`.
+- **Provider selection:** the rest of the app never imports a provider file. It uses
+  `selectedProvider` from `src/engine/providers/index.js`, which names the provider's key,
+  key page and default model and creates it. The JSON shape every provider must return is
+  in `src/engine/schema.js`. Adding a provider means adding its file and choosing it in
+  `index.js`. The keychain entry, the development `ANTHROPIC_API_KEY` variable, the key
+  page address in Rust and the content security policy still name Anthropic, because
+  renaming the keychain entry would lose every saved key.
 - **Maximum text length** for one check: 5,000 characters.
 - **Lint and format:** Biome for JavaScript, chosen over ESLint plus Prettier because
   one tool does both jobs with less setup. It follows the existing style (two spaces,

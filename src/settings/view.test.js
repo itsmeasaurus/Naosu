@@ -75,6 +75,7 @@ describe("describeSetup", () => {
     hotkeyWorks: true,
     hotkeyLabel: "Control+Shift+Space",
     isMac: true,
+    provider: { keyLabel: "Example API key", keyPageLabel: "Example Console" },
   };
 
   it("is complete when everything is set up", () => {
@@ -83,12 +84,12 @@ describe("describeSetup", () => {
     expect(setup.steps.map((step) => step.done)).toEqual([true, true, true]);
   });
 
-  it("offers the Claude Console when no key is saved", () => {
+  it("offers the provider's key page when no key is saved", () => {
     const setup = describeSetup({ ...READY, hasKey: false });
     expect(setup.complete).toBe(false);
     expect(setup.steps[0].action).toEqual({
       id: "open-key-page",
-      label: "Open the Claude Console",
+      label: "Open the Example Console",
     });
   });
 
@@ -101,7 +102,7 @@ describe("describeSetup", () => {
   it("has no Accessibility step on Windows", () => {
     const setup = describeSetup({ ...READY, isMac: false, canSendKeys: false });
     expect(setup.steps.map((step) => step.title)).toEqual([
-      "Add your Anthropic API key",
+      "Add your Example API key",
       "Choose a hotkey that works",
     ]);
     expect(setup.complete).toBe(true);

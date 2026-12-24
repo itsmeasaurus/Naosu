@@ -2,7 +2,7 @@ import { invoke } from "@tauri-apps/api/core";
 import { listen } from "@tauri-apps/api/event";
 import { getCurrentWindow } from "@tauri-apps/api/window";
 import { checkText } from "../engine/index.js";
-import { createClaudeProvider } from "../engine/providers/claude.js";
+import { selectedProvider } from "../engine/providers/index.js";
 import { describeCaptureError, describeCheckError, describeResult, NO_API_KEY } from "./view.js";
 import "./naosu-popup.js";
 
@@ -38,7 +38,7 @@ listen("check-text", async ({ payload: text }) => {
       }
       return;
     }
-    const provider = createClaudeProvider({ apiKey, model: model ?? undefined });
+    const provider = selectedProvider.create({ apiKey, model: model ?? undefined });
     const result = await checkText(text, provider);
     if (check === latestCheck) {
       const view = describeResult(result);

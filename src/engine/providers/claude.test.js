@@ -1,7 +1,8 @@
 import Anthropic from "@anthropic-ai/sdk";
 import { describe, expect, it } from "vitest";
 import { buildPrompt } from "../prompt.js";
-import { createClaudeProvider, DEFAULT_MODEL, RESULT_SCHEMA } from "./claude.js";
+import { RESULT_SCHEMA } from "../schema.js";
+import { createClaudeProvider, DEFAULT_MODEL } from "./claude.js";
 
 const SAMPLE = {
   corrected: "I have an apple.",

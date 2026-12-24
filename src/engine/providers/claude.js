@@ -1,6 +1,7 @@
 import Anthropic from "@anthropic-ai/sdk";
 import { CheckError } from "../errors.js";
 import { buildPrompt } from "../prompt.js";
+import { RESULT_SCHEMA } from "../schema.js";
 
 export const DEFAULT_MODEL = "claude-haiku-5-5";
 
@@ -8,27 +9,6 @@ const MAX_TOKENS = 16000;
 const TIMEOUT_MS = 60000;
 const MAX_RETRIES = 1;
 const TRUNCATED_STOP_REASONS = new Set(["max_tokens", "model_context_window_exceeded"]);
-
-const CHANGE_SCHEMA = {
-  type: "object",
-  properties: {
-    original: { type: "string" },
-    replacement: { type: "string" },
-    reason: { type: "string" },
-  },
-  required: ["original", "replacement", "reason"],
-  additionalProperties: false,
-};
-
-export const RESULT_SCHEMA = {
-  type: "object",
-  properties: {
-    corrected: { type: "string" },
-    changes: { type: "array", items: CHANGE_SCHEMA },
-  },
-  required: ["corrected", "changes"],
-  additionalProperties: false,
-};
 
 function toCheckError(error) {
   if (error instanceof Anthropic.AuthenticationError) {
@@ -102,3 +82,10 @@ export function createClaudeProvider({ apiKey, model = DEFAULT_MODEL, client }) 
     },
   };
 }
+
+export const claude = {
+  keyLabel: "Anthropic API key",
+  keyPageLabel: "Claude Console",
+  defaultModel: DEFAULT_MODEL,
+  create: createClaudeProvider,
+};
