@@ -271,15 +271,16 @@ None at the moment.
 
 - **Unit tests (automatic):** the checking engine — prompt building, response
   validation, diff, error handling. A fake provider is used, so no API key and no
-  network are needed. These run on every pull request.
+  network are needed.
 - **Rust tests (automatic):** the small pieces of logic that can run without a
   desktop, such as the clipboard wait-with-timeout logic.
 - **Manual checklist (human):** everything that touches the real OS — hotkey, copy,
   paste, focus, permissions. A checklist file (`docs/manual-tests.md`, created in M2)
   lists the apps and steps, and it is run on Windows and macOS before each milestone
   is merged.
-- **CI:** lint, unit tests, and a full build on Windows and macOS for every pull
-  request.
+- **CI:** pull requests and pushes to `main` run lint, unit tests, and a full build on
+  Windows and macOS. CI skips changes that touch only `.md` files because these files
+  are documentation.
 
 ## 8. Privacy and security
 
